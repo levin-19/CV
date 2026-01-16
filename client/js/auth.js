@@ -1,0 +1,128 @@
+// API Configuration
+const API_URL = 'http://localhost:5000/api';
+
+// Get elements
+const loginForm = document.getElementById('login-form');
+const registerForm = document.getElementById('register-form');
+const showRegisterLink = document.getElementById('showRegister');
+const showLoginLink = document.getElementById('showLogin');
+const loginContainer = document.getElementById('loginForm');
+const registerContainer = document.getElementById('registerForm');
+const loginAlert = document.getElementById('login-alert');
+const registerAlert = document.getElementById('register-alert');
+
+// Toggle between login and register forms
+showRegisterLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    loginContainer.classList.add('hidden');
+    registerContainer.classList.remove('hidden');
+    clearAlerts();
+});
+
+showLoginLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    registerContainer.classList.add('hidden');
+    loginContainer.classList.remove('hidden');
+    clearAlerts();
+});
+
+// Handle Login
+loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    
+    try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Save token and user info
+            localStorage.setItem('token', data.data.token);
+            localStorage.setItem('user', JSON.stringify(data.data.user));
+            
+            // Show success message
+            showAlert(loginAlert, 'Login successful! Redirecting...', 'success');
+            
+            // Redirect to dashboard
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 1000);
+        } else {
+            showAlert(loginAlert, data.message || 'Login failed', 'error');
+        }
+    } catch (error) {
+        console.error('Login error:', error);
+        showAlert(loginAlert, 'Network error. Please try again.', 'error');
+    }
+});
+
+// Handle Register
+registerForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const name = document.getElementById('register-name').value;
+    const email = document.getElementById('register-email').value;
+    const password = document.getElementById('register-password').value;
+    
+    try {
+        const response = await fetch(`${API_URL}/auth/register`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name, email, password })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Show success message
+            showAlert(registerAlert, 'Registration successful! Please login.', 'success');
+            
+            // Switch to login form after 2 seconds
+            setTimeout(() => {
+                registerContainer.classList.add('hidden');
+                loginContainer.classList.remove('hidden');
+                registerForm.reset();
+                clearAlerts();
+            }, 2000);
+        } else {
+            // Handle validation errors
+            if (data.errors && Array.isArray(data.errors)) {
+                const errorMessages = data.errors.map(err => err.msg).join(', ');
+                showAlert(registerAlert, errorMessages, 'error');
+            } else {
+                showAlert(registerAlert, data.message || 'Registration failed', 'error');
+            }
+        }
+    } catch (error) {
+        console.error('Registration error:', error);
+        showAlert(registerAlert, 'Network error. Please try again.', 'error');
+    }
+});
+
+// Show alert function
+function showAlert(alertElement, message, type) {
+    alertElement.textContent = message;
+    alertElement.className = `alert ${type} show`;
+}
+
+// Clear alerts
+function clearAlerts() {
+    loginAlert.className = 'alert';
+    registerAlert.className = 'alert';
+}
+
+// Check if already logged in
+if (localStorage.getItem('token')) {
+    window.location.href = 'dashboard.html';
+}

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resources - CourseVault</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🎓 CourseVault</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="notes.html">Notes</a></li>
+            <li><a href="assignments.html">Assignments</a></li>
+            <li><a href="resources.html" class="active">Resources</a></li>
+            <li><a href="exams.html">Exams</a></li>
+        </ul>
+        <div class="nav-user">
+            <span id="user-name">Loading...</span>
+            <button id="logout-btn" class="btn btn-secondary">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h2>🔗 Learning Resources</h2>
+                    <p class="subtitle">Curated online resources for your studies</p>
+                </div>
+                <button id="create-resource-btn" class="btn btn-primary">+ Add Resource</button>
+            </div>
+
+            <!-- Filter -->
+            <div class="toolbar">
+                <div class="filter-group">
+                    <select id="type-filter">
+                        <option value="">All Types</option>
+                        <option value="video">Videos</option>
+                        <option value="article">Articles</option>
+                        <option value="pdf">PDFs</option>
+                        <option value="website">Websites</option>
+                        <option value="tutorial">Tutorials</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Alert -->
+            <div class="alert" id="resources-alert"></div>
+
+            <!-- Resources List -->
+            <div id="resources-list" class="resources-grid">
+                <p class="loading">Loading resources...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create/Edit Modal -->
+    <div id="resource-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Resource</h3>
+                <span class="close">&times;</span>
+            </div>
+            
+            <form id="resource-form">
+                <input type="hidden" id="resource-id">
+                
+                <div class="form-group">
+                    <label for="resource-title">Title *</label>
+                    <input type="text" id="resource-title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="resource-type">Type *</label>
+                    <select id="resource-type" required>
+                        <option value="video">Video</option>
+                        <option value="article">Article</option>
+                        <option value="pdf">PDF</option>
+                        <option value="website">Website</option>
+                        <option value="tutorial">Tutorial</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="resource-category">Category *</label>
+                    <input type="text" id="resource-category" placeholder="e.g., Programming, Math, Science" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="resource-url">URL *</label>
+                    <input type="url" id="resource-url" placeholder="https://..." required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="resource-description">Description</label>
+                    <textarea id="resource-description" rows="4"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="resource-tags">Tags (comma-separated)</label>
+                    <input type="text" id="resource-tags" placeholder="tutorial, beginner, python">
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Resource</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/resources.js"></script>
+</body>
+</html>

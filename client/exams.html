@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exams - CourseVault</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🎓 CourseVault</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="notes.html">Notes</a></li>
+            <li><a href="assignments.html">Assignments</a></li>
+            <li><a href="resources.html">Resources</a></li>
+            <li><a href="exams.html" class="active">Exams</a></li>
+        </ul>
+        <div class="nav-user">
+            <span id="user-name">Loading...</span>
+            <button id="logout-btn" class="btn btn-secondary">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h2>📅 Exam Schedule</h2>
+                    <p class="subtitle">View and manage your exam timetable</p>
+                </div>
+                <button id="create-exam-btn" class="btn btn-primary">+ Add Exam</button>
+            </div>
+
+            <!-- Alert -->
+            <div class="alert" id="exams-alert"></div>
+
+            <!-- Exams List -->
+            <div id="exams-list" class="exams-list">
+                <p class="loading">Loading exams...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create/Edit Modal -->
+    <div id="exam-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Exam</h3>
+                <span class="close">&times;</span>
+            </div>
+            
+            <form id="exam-form">
+                <input type="hidden" id="exam-id">
+                
+                <div class="form-group">
+                    <label for="exam-subject">Subject *</label>
+                    <input type="text" id="exam-subject" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="exam-type">Exam Type *</label>
+                    <select id="exam-type" required>
+                        <option value="midterm">Midterm</option>
+                        <option value="final">Final</option>
+                        <option value="quiz">Quiz</option>
+                        <option value="practical">Practical</option>
+                        <option value="viva">Viva</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exam-date">Exam Date *</label>
+                        <input type="date" id="exam-date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exam-time">Time *</label>
+                        <input type="time" id="exam-time" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exam-duration">Duration (minutes) *</label>
+                        <input type="number" id="exam-duration" min="30" max="300" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="exam-venue">Venue *</label>
+                        <input type="text" id="exam-venue" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="exam-syllabus">Syllabus/Topics</label>
+                    <textarea id="exam-syllabus" rows="3" placeholder="Chapter 1, Chapter 2, Module 3..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="exam-instructions">Instructions</label>
+                    <textarea id="exam-instructions" rows="3"></textarea>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Exam</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/exams.js"></script>
+</body>
+</html>

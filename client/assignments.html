@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignments - CourseVault</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🎓 CourseVault</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="notes.html">Notes</a></li>
+            <li><a href="assignments.html" class="active">Assignments</a></li>
+            <li><a href="resources.html">Resources</a></li>
+            <li><a href="exams.html">Exams</a></li>
+        </ul>
+        <div class="nav-user">
+            <span id="user-name">Loading...</span>
+            <button id="logout-btn" class="btn btn-secondary">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h2>📚 Assignments</h2>
+                    <p class="subtitle">Track and manage your assignments</p>
+                </div>
+                <button id="create-assignment-btn" class="btn btn-primary">+ New Assignment</button>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="tabs">
+                <button class="tab active" data-status="">All</button>
+                <button class="tab" data-status="pending">Pending</button>
+                <button class="tab" data-status="in-progress">In Progress</button>
+                <button class="tab" data-status="submitted">Submitted</button>
+                <button class="tab" data-status="graded">Graded</button>
+            </div>
+
+            <!-- Alert -->
+            <div class="alert" id="assignments-alert"></div>
+
+            <!-- Assignments List -->
+            <div id="assignments-list" class="assignments-grid">
+                <p class="loading">Loading assignments...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create/Edit Modal -->
+    <div id="assignment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Create Assignment</h3>
+                <span class="close">&times;</span>
+            </div>
+            
+            <form id="assignment-form">
+                <input type="hidden" id="assignment-id">
+                
+                <div class="form-group">
+                    <label for="assignment-title">Title *</label>
+                    <input type="text" id="assignment-title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="assignment-description">Description *</label>
+                    <textarea id="assignment-description" rows="5" required></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="assignment-subject">Subject *</label>
+                        <input type="text" id="assignment-subject" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="assignment-dueDate">Due Date *</label>
+                        <input type="date" id="assignment-dueDate" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="assignment-priority">Priority</label>
+                        <select id="assignment-priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="assignment-status">Status</label>
+                        <select id="assignment-status">
+                            <option value="pending" selected>Pending</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="submitted">Submitted</option>
+                            <option value="graded">Graded</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="assignment-tags">Tags (comma-separated)</label>
+                    <input type="text" id="assignment-tags" placeholder="homework, project, essay">
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="upload-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Upload File</h3>
+                <span class="close" id="upload-close">&times;</span>
+            </div>
+            
+            <form id="upload-form">
+                <input type="hidden" id="upload-assignment-id">
+                
+                <div class="form-group">
+                    <label for="file-input">Select File</label>
+                    <input type="file" id="file-input" name="file" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.zip,.rar" required>
+                    <small>Max size: 10MB. Allowed: PDF, DOC, DOCX, TXT, Images, ZIP, RAR</small>
+                </div>
+                
+                <div class="upload-progress hidden">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p id="progress-text">0%</p>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="upload-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/assignments.js"></script>
+</body>
+</html>
