@@ -28,6 +28,10 @@ const closeBtn = document.querySelector('.close');
 const resourcesAlert = document.getElementById('resources-alert');
 const resourcesList = document.getElementById('resources-list');
 const typeFilter = document.getElementById('type-filter');
+const uploadModal = document.getElementById('upload-modal');
+const uploadForm = document.getElementById('upload-form');
+const uploadCloseBtn = document.getElementById('upload-close');
+const uploadCancelBtn = document.getElementById('upload-cancel-btn');
 
 let currentResourceId = null;
 
@@ -50,7 +54,18 @@ cancelBtn.addEventListener('click', closeModal);
 closeBtn.addEventListener('click', closeModal);
 window.addEventListener('click', (e) => {
     if (e.target === resourceModal) closeModal();
+    if (e.target === uploadModal) closeUploadModal();
 });
+
+// Close upload modal
+function closeUploadModal() {
+    uploadModal.classList.remove('show');
+    uploadForm.reset();
+    document.querySelector('.upload-progress').classList.add('hidden');
+}
+
+uploadCloseBtn.addEventListener('click', closeUploadModal);
+uploadCancelBtn.addEventListener('click', closeUploadModal);
 
 // Filter by type
 typeFilter.addEventListener('change', () => {
@@ -90,24 +105,40 @@ function displayResources(resources) {
         return;
     }
     
-    resourcesList.innerHTML = resources.map(resource => `
-        <div class="resource-card">
-            <span class="resource-type ${resource.type}">${resource.type}</span>
-            <h3>${resource.title}</h3>
-            ${resource.category ? `<p class="resource-category"><strong>Category:</strong> ${resource.category}</p>` : ''}
-            ${resource.description ? `<p>${resource.description}</p>` : ''}
-            <a href="${resource.url}" target="_blank" rel="noopener noreferrer">${resource.url}</a>
-            ${resource.tags && resource.tags.length > 0 ? `
-                <div class="note-tags">
-                    ${resource.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+    resourcesList.innerHTML = resources.map(resource => {
+        // Build attachments HTML if any exist
+        const attachmentsHtml = resource.attachments && resource.attachments.length > 0 
+            ? `<div class="resource-attachments">
+                <strong>📎 Attachments:</strong>
+                ${resource.attachments.map(att => `
+                    <a href="${API_URL.replace('/api', '')}${att.url}" target="_blank" class="attachment-link">
+                        ${att.filename}
+                    </a>
+                `).join(' | ')}
+            </div>`
+            : '';
+        
+        return `
+            <div class="resource-card">
+                <span class="resource-type ${resource.type}">${resource.type}</span>
+                <h3>${resource.title}</h3>
+                ${resource.category ? `<p class="resource-category"><strong>Category:</strong> ${resource.category}</p>` : ''}
+                ${resource.description ? `<p>${resource.description}</p>` : ''}
+                <a href="${resource.url}" target="_blank" rel="noopener noreferrer">${resource.url}</a>
+                ${resource.tags && resource.tags.length > 0 ? `
+                    <div class="note-tags">
+                        ${resource.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                ` : ''}
+                ${attachmentsHtml}
+                <div class="resource-actions">
+                    <button class="btn btn-primary" onclick="editResource('${resource._id}')">Edit</button>
+                    <button class="btn btn-secondary" onclick="openUploadModal('${resource._id}')">Upload File</button>
+                    <button class="btn btn-danger" onclick="deleteResource('${resource._id}')">Delete</button>
                 </div>
-            ` : ''}
-            <div class="resource-actions">
-                <button class="btn btn-primary" onclick="editResource('${resource._id}')">Edit</button>
-                <button class="btn btn-danger" onclick="deleteResource('${resource._id}')">Delete</button>
             </div>
-        </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 // Create or update resource
@@ -207,6 +238,78 @@ window.deleteResource = async (resourceId) => {
         showAlert('Network error. Please try again.', 'error');
     }
 };
+
+// Open upload modal
+window.openUploadModal = (resourceId) => {
+    document.getElementById('upload-resource-id').value = resourceId;
+    uploadModal.classList.add('show');
+};
+
+// Handle file upload
+uploadForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const resourceId = document.getElementById('upload-resource-id').value;
+    const fileInput = document.getElementById('file-input');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        alert('Please select a file');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const progressContainer = document.querySelector('.upload-progress');
+    const progressFill = document.getElementById('progress-fill');
+    const progressText = document.getElementById('progress-text');
+    
+    progressContainer.classList.remove('hidden');
+    
+    try {
+        const xhr = new XMLHttpRequest();
+        
+        // Upload progress
+        xhr.upload.addEventListener('progress', (e) => {
+            if (e.lengthComputable) {
+                const percentComplete = (e.loaded / e.total) * 100;
+                progressFill.style.width = percentComplete + '%';
+                progressText.textContent = Math.round(percentComplete) + '%';
+            }
+        });
+        
+        // Upload complete
+        xhr.addEventListener('load', () => {
+            if (xhr.status === 200) {
+                const data = JSON.parse(xhr.responseText);
+                if (data.success) {
+                    showAlert('File uploaded successfully', 'success');
+                    closeUploadModal();
+                    fetchResources();
+                } else {
+                    showAlert(data.message || 'Upload failed', 'error');
+                }
+            } else {
+                try {
+                    const errorData = JSON.parse(xhr.responseText);
+                    showAlert(errorData.message || 'Upload failed', 'error');
+                } catch (err) {
+                    showAlert('Upload failed: ' + xhr.statusText, 'error');
+                }
+            }
+            progressContainer.classList.add('hidden');
+        });
+        
+        xhr.open('POST', `${API_URL}/resources/${resourceId}/upload`);
+        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+        xhr.send(formData);
+    } catch (error) {
+        console.error('Error uploading file:', error);
+        showAlert('Network error. Please try again.', 'error');
+        progressContainer.classList.add('hidden');
+    }
+});
 
 // Show alert
 function showAlert(message, type) {

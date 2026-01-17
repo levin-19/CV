@@ -257,6 +257,67 @@ const toggleFavorite = async (req, res, next) => {
     }
 };
 
+/**
+ * @desc    Upload file to note
+ * @route   POST /api/notes/:id/upload
+ * @access  Private
+ */
+const uploadFile = async (req, res, next) => {
+    try {
+        const note = await Note.findById(req.params.id);
+
+        if (!note) {
+            return res.status(404).json({
+                success: false,
+                message: 'Note not found'
+            });
+        }
+
+        // Check if note belongs to user
+        if (note.user.toString() !== req.user.id) {
+            return res.status(403).json({
+                success: false,
+                message: 'Not authorized to upload to this note'
+            });
+        }
+
+        // Check if file was uploaded
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please upload a file'
+            });
+        }
+
+        // Create attachment object
+        const relativePath = req.file.path.replace(/\\/g, '/');
+        const attachment = {
+            filename: req.file.originalname,
+            url: '/' + relativePath
+        };
+
+        // Add attachment to note
+        note.attachments.push(attachment);
+        await note.save();
+
+        res.status(200).json({
+            success: true,
+            message: 'File uploaded successfully',
+            data: {
+                note: note,
+                uploadedFile: {
+                    filename: req.file.originalname,
+                    size: req.file.size,
+                    path: '/' + relativePath
+                }
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     getNotes,
     getNote,
@@ -265,5 +326,6 @@ module.exports = {
     deleteNote,
     deleteAllNotes,
     searchNotes,
-    toggleFavorite
+    toggleFavorite,
+    uploadFile
 };

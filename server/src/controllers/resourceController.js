@@ -143,10 +143,72 @@ const deleteResource = async (req, res, next) => {
     }
 };
 
+/**
+ * @desc    Upload file to resource
+ * @route   POST /api/resources/:id/upload
+ * @access  Private
+ */
+const uploadFile = async (req, res, next) => {
+    try {
+        const resource = await Resource.findById(req.params.id);
+
+        if (!resource) {
+            return res.status(404).json({
+                success: false,
+                message: 'Resource not found'
+            });
+        }
+
+        // Check if resource belongs to user
+        if (resource.createdBy.toString() !== req.user.id) {
+            return res.status(403).json({
+                success: false,
+                message: 'Not authorized to upload to this resource'
+            });
+        }
+
+        // Check if file was uploaded
+        if (!req.file) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please upload a file'
+            });
+        }
+
+        // Create attachment object
+        const relativePath = req.file.path.replace(/\\/g, '/');
+        const attachment = {
+            filename: req.file.originalname,
+            url: '/' + relativePath
+        };
+
+        // Add attachment to resource
+        resource.attachments.push(attachment);
+        await resource.save();
+
+        res.status(200).json({
+            success: true,
+            message: 'File uploaded successfully',
+            data: {
+                resource: resource,
+                uploadedFile: {
+                    filename: req.file.originalname,
+                    size: req.file.size,
+                    path: '/' + relativePath
+                }
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     getResources,
     getResource,
     createResource,
     updateResource,
-    deleteResource
+    deleteResource,
+    uploadFile
 };

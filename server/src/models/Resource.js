@@ -48,6 +48,10 @@ const resourceSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
+    attachments: [{
+        filename: String,
+        url: String
+    }],
     createdBy: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',

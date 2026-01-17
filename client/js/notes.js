@@ -32,6 +32,10 @@ const searchInput = document.getElementById('search-input');
 const categoryFilter = document.getElementById('category-filter');
 const favoritesBtn = document.getElementById('favorites-btn');
 const clearFiltersBtn = document.getElementById('clear-filters-btn');
+const uploadModal = document.getElementById('upload-modal');
+const uploadForm = document.getElementById('upload-form');
+const uploadCloseBtn = document.getElementById('upload-close');
+const uploadCancelBtn = document.getElementById('upload-cancel-btn');
 
 let currentNoteId = null;
 let allNotes = [];
@@ -55,7 +59,18 @@ cancelBtn.addEventListener('click', closeModal);
 closeBtn.addEventListener('click', closeModal);
 window.addEventListener('click', (e) => {
     if (e.target === noteModal) closeModal();
+    if (e.target === uploadModal) closeUploadModal();
 });
+
+// Close upload modal
+function closeUploadModal() {
+    uploadModal.classList.remove('show');
+    uploadForm.reset();
+    document.querySelector('.upload-progress').classList.add('hidden');
+}
+
+uploadCloseBtn.addEventListener('click', closeUploadModal);
+uploadCancelBtn.addEventListener('click', closeUploadModal);
 
 // Fetch all notes
 async function fetchNotes(filters = {}) {
@@ -104,30 +119,46 @@ function displayNotes(notes) {
         return;
     }
     
-    notesList.innerHTML = notes.map(note => `
-        <div class="note-card">
-            <div class="note-header">
-                <h3>${note.title}</h3>
-                <button class="note-favorite" onclick="toggleFavorite('${note._id}', ${!note.isFavorite})">
-                    ${note.isFavorite ? '⭐' : '☆'}
-                </button>
-            </div>
-            <p class="note-content">${note.content}</p>
-            <div class="note-meta">
-                <span class="note-category">${note.category}</span>
-                <span>${new Date(note.createdAt).toLocaleDateString()}</span>
-            </div>
-            ${note.tags && note.tags.length > 0 ? `
-                <div class="note-tags">
-                    ${note.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+    notesList.innerHTML = notes.map(note => {
+        // Build attachments HTML if any exist
+        const attachmentsHtml = note.attachments && note.attachments.length > 0 
+            ? `<div class="note-attachments">
+                <strong>📎 Attachments:</strong>
+                ${note.attachments.map(att => `
+                    <a href="${API_URL.replace('/api', '')}${att.url}" target="_blank" class="attachment-link">
+                        ${att.filename}
+                    </a>
+                `).join(' | ')}
+            </div>`
+            : '';
+        
+        return `
+            <div class="note-card">
+                <div class="note-header">
+                    <h3>${note.title}</h3>
+                    <button class="note-favorite" onclick="toggleFavorite('${note._id}', ${!note.isFavorite})">
+                        ${note.isFavorite ? '⭐' : '☆'}
+                    </button>
                 </div>
-            ` : ''}
-            <div class="note-actions">
-                <button class="btn btn-primary" onclick="editNote('${note._id}')">Edit</button>
-                <button class="btn btn-danger" onclick="deleteNote('${note._id}')">Delete</button>
+                <p class="note-content">${note.content}</p>
+                <div class="note-meta">
+                    <span class="note-category">${note.category}</span>
+                    <span>${new Date(note.createdAt).toLocaleDateString()}</span>
+                </div>
+                ${note.tags && note.tags.length > 0 ? `
+                    <div class="note-tags">
+                        ${note.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                ` : ''}
+                ${attachmentsHtml}
+                <div class="note-actions">
+                    <button class="btn btn-primary" onclick="editNote('${note._id}')">Edit</button>
+                    <button class="btn btn-secondary" onclick="openUploadModal('${note._id}')">Upload File</button>
+                    <button class="btn btn-danger" onclick="deleteNote('${note._id}')">Delete</button>
+                </div>
             </div>
-        </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 // Create or update note
@@ -279,6 +310,78 @@ clearFiltersBtn.addEventListener('click', () => {
     searchInput.value = '';
     categoryFilter.value = '';
     fetchNotes();
+});
+
+// Open upload modal
+window.openUploadModal = (noteId) => {
+    document.getElementById('upload-note-id').value = noteId;
+    uploadModal.classList.add('show');
+};
+
+// Handle file upload
+uploadForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const noteId = document.getElementById('upload-note-id').value;
+    const fileInput = document.getElementById('file-input');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        alert('Please select a file');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const progressContainer = document.querySelector('.upload-progress');
+    const progressFill = document.getElementById('progress-fill');
+    const progressText = document.getElementById('progress-text');
+    
+    progressContainer.classList.remove('hidden');
+    
+    try {
+        const xhr = new XMLHttpRequest();
+        
+        // Upload progress
+        xhr.upload.addEventListener('progress', (e) => {
+            if (e.lengthComputable) {
+                const percentComplete = (e.loaded / e.total) * 100;
+                progressFill.style.width = percentComplete + '%';
+                progressText.textContent = Math.round(percentComplete) + '%';
+            }
+        });
+        
+        // Upload complete
+        xhr.addEventListener('load', () => {
+            if (xhr.status === 200) {
+                const data = JSON.parse(xhr.responseText);
+                if (data.success) {
+                    showAlert('File uploaded successfully', 'success');
+                    closeUploadModal();
+                    fetchNotes();
+                } else {
+                    showAlert(data.message || 'Upload failed', 'error');
+                }
+            } else {
+                try {
+                    const errorData = JSON.parse(xhr.responseText);
+                    showAlert(errorData.message || 'Upload failed', 'error');
+                } catch (err) {
+                    showAlert('Upload failed: ' + xhr.statusText, 'error');
+                }
+            }
+            progressContainer.classList.add('hidden');
+        });
+        
+        xhr.open('POST', `${API_URL}/notes/${noteId}/upload`);
+        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+        xhr.send(formData);
+    } catch (error) {
+        console.error('Error uploading file:', error);
+        showAlert('Network error. Please try again.', 'error');
+        progressContainer.classList.add('hidden');
+    }
 });
 
 // Show alert

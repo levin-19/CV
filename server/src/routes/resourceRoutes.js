@@ -12,11 +12,13 @@ const {
     getResource,
     createResource,
     updateResource,
-    deleteResource
+    deleteResource,
+    uploadFile
 } = require('../controllers/resourceController');
 
 // Import middleware
 const { protect, authorize } = require('../middleware/authMiddleware');
+const { uploadSingle } = require('../middleware/uploadMiddleware');
 
 // All routes below require authentication
 router.use(protect);
@@ -49,5 +51,10 @@ router.put('/:id', updateResource);
 // @desc    Delete a resource
 // @access  Private
 router.delete('/:id', deleteResource);
+
+// @route   POST /api/resources/:id/upload
+// @desc    Upload file to resource
+// @access  Private
+router.post('/:id/upload', uploadSingle('file'), uploadFile);
 
 module.exports = router;
