@@ -15,11 +15,13 @@ const {
     deleteNote,
     deleteAllNotes,
     searchNotes,
-    toggleFavorite
+    toggleFavorite,
+    uploadFile
 } = require('../controllers/noteController');
 
 // Import middleware
 const { protect } = require('../middleware/authMiddleware');
+const { uploadSingle } = require('../middleware/uploadMiddleware');
 
 // All routes below require authentication
 router.use(protect);
@@ -62,6 +64,11 @@ router.put('/:id', updateNote);
 // @desc    Toggle note favorite status
 // @access  Private
 router.patch('/:id/favorite', toggleFavorite);
+
+// @route   POST /api/notes/:id/upload
+// @desc    Upload file to note
+// @access  Private
+router.post('/:id/upload', uploadSingle('file'), uploadFile);
 
 // @route   DELETE /api/notes/:id
 // @desc    Delete a note

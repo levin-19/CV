@@ -117,6 +117,38 @@
         </div>
     </div>
 
+    <!-- Upload Modal -->
+    <div id="upload-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Upload File</h3>
+                <span class="close" id="upload-close">&times;</span>
+            </div>
+            
+            <form id="upload-form">
+                <input type="hidden" id="upload-resource-id">
+                
+                <div class="form-group">
+                    <label for="file-input">Select File</label>
+                    <input type="file" id="file-input" name="file" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.zip,.rar" required>
+                    <small>Max size: 10MB. Allowed: PDF, DOC, DOCX, TXT, Images, ZIP, RAR</small>
+                </div>
+                
+                <div class="upload-progress hidden">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p id="progress-text">0%</p>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="upload-cancel-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="js/resources.js"></script>
 </body>
 </html>

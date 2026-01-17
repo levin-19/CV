@@ -695,6 +695,34 @@ form h2 {
     text-decoration: underline;
 }
 
+/* Note Attachments */
+.note-attachments {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.note-attachments strong {
+    margin-right: 0.5rem;
+}
+
+/* Resource Attachments */
+.resource-attachments {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.resource-attachments strong {
+    margin-right: 0.5rem;
+}
+
 /* ===== Resources Grid ===== */
 .resources-grid {
     display: grid;
