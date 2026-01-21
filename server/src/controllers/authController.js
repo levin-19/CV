@@ -214,11 +214,79 @@ const getAllUsers = async (req, res, next) => {
     }
 };
 
+/**
+ * @desc    Update user status or role (Admin only)
+ * @route   PATCH /api/auth/user/:id/status
+ * @access  Private/Admin
+ */
+const updateUserStatus = async (req, res, next) => {
+    try {
+        const { role, isActive } = req.body;
+
+        // Find user
+        const user = await User.findById(req.params.id);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        // Prevent admin from modifying their own role/status
+        if (user._id.toString() === req.user._id.toString()) {
+            return res.status(400).json({
+                success: false,
+                message: 'You cannot modify your own status or role'
+            });
+        }
+
+        // Update fields if provided
+        if (role !== undefined) {
+            if (!['student', 'admin'].includes(role)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid role. Must be student or admin'
+                });
+            }
+            user.role = role;
+        }
+
+        if (isActive !== undefined) {
+            if (typeof isActive !== 'boolean') {
+                return res.status(400).json({
+                    success: false,
+                    message: 'isActive must be a boolean'
+                });
+            }
+            user.isActive = isActive;
+        }
+
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: 'User status updated successfully',
+            data: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                isActive: user.isActive
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     register,
     login,
     getMe,
     logout,
     deleteUser,
-    getAllUsers
+    getAllUsers,
+    updateUserStatus
 };
