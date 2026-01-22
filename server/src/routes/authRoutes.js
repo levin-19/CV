@@ -14,7 +14,8 @@ const {
     logout,
     deleteUser,
     getAllUsers,
-    updateUserStatus
+    updateUserStatus,
+    updateUser
 } = require('../controllers/authController');
 
 // Import middleware
@@ -31,9 +32,9 @@ const {
 // ============================================
 
 // @route   POST /api/auth/register
-// @desc    Register a new user
-// @access  Public
-router.post('/register', registerValidation, register);
+// @desc    Register a new user (DISABLED - Users created by admin only)
+// @access  Public (DISABLED)
+// router.post('/register', registerValidation, register);
 
 // @route   POST /api/auth/login
 // @desc    Login user
@@ -72,5 +73,10 @@ router.delete('/user/:id', protect, authorize('admin'), deleteUser);
 // @desc    Update user status or role
 // @access  Private/Admin
 router.patch('/user/:id/status', protect, authorize('admin'), updateUserStatus);
+
+// @route   PUT /api/auth/user/:id
+// @desc    Update user details
+// @access  Private/Admin
+router.put('/user/:id', protect, authorize('admin'), updateUser);
 
 module.exports = router;

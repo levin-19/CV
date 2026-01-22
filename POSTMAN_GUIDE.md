@@ -878,3 +878,203 @@ Error Handling:
 ---
 
 This Postman guide covers **all 40+ API endpoints** in CourseVault!
+
+---
+
+## 🛡️ Admin System Testing (NEW)
+
+### **Import Ready-Made Collection**
+
+We've created a complete Postman collection with all admin tests!
+
+**File**: `CourseVault_Admin_API.postman_collection.json` (in project root)
+
+**Import Steps**:
+1. Open Postman
+2. Click **Import** → Select File
+3. Upload `CourseVault_Admin_API.postman_collection.json`
+4. Collection includes:
+   - Admin login with auto-save token
+   - All user management operations
+   - Admin profile management
+   - System statistics
+   - Security validation tests
+   - Automated test assertions
+
+### **Admin Testing Quick Start**
+
+**1. Create Admin** (one-time setup):
+```bash
+cd server
+node src/seeds/createAdmin.js
+```
+
+**2. Login as Admin** in Postman:
+```
+POST http://localhost:5000/api/auth/login
+Body: {
+  "email": "admin@coursevault.edu",
+  "password": "Admin@2026Secure!"
+}
+```
+
+**3. Save token** from response to use in all admin requests
+
+**4. Test Admin Routes**:
+- Create users: `POST /api/admin/users`
+- Manage users: `GET/PUT/PATCH/DELETE /api/admin/users`
+- View stats: `GET /api/admin/stats`
+- Manage profile: `GET/PUT /api/admin/profile/me`
+
+### **Admin Test Scenarios**
+
+**Scenario 1: Onboard New Student**
+1. Create student via `POST /api/admin/users` with role: "student"
+2. Verify student appears in `GET /api/admin/users?role=student`
+3. Test student login with temporary password
+4. Student must change password on first login
+
+**Scenario 2: Role Change**
+1. Create user as student
+2. Change role to faculty via `PATCH /api/admin/users/{id}/role`
+3. Verify role changed in `GET /api/admin/users/{id}`
+4. User now has faculty permissions
+
+**Scenario 3: Deactivate Account**
+1. Deactivate user via `PATCH /api/admin/users/{id}/status` with isActive: false
+2. Try to login as that user → Should fail with 403
+3. Reactivate user → Login succeeds
+
+**Scenario 4: Security Tests**
+1. Try to create admin via API → Should fail
+2. Try weak password → Should fail validation
+3. Login as student → Try admin route → Should get 403
+4. Try to delete admin account → Should fail
+
+### **Admin API Quick Reference**
+
+```
+# Create Student
+POST /api/admin/users
+Authorization: Bearer {ADMIN_TOKEN}
+Body: { "name": "...", "email": "...", "password": "Strong@123", "role": "student" }
+
+# Get All Users
+GET /api/admin/users
+Authorization: Bearer {ADMIN_TOKEN}
+
+# Filter Students
+GET /api/admin/users?role=student
+
+# Update User
+PUT /api/admin/users/{id}
+Body: { "name": "New Name", "email": "new@email.com" }
+
+# Change Role
+PATCH /api/admin/users/{id}/role
+Body: { "role": "faculty" }
+
+# Deactivate
+PATCH /api/admin/users/{id}/status
+Body: { "isActive": false }
+
+# Delete User
+DELETE /api/admin/users/{id}
+
+# System Stats
+GET /api/admin/stats
+
+# Admin Profile
+GET /api/admin/profile/me
+PUT /api/admin/profile/me
+POST /api/admin/profile/upload (form-data with 'image' file)
+```
+
+### **Password Requirements for Admin-Created Users**
+
+All passwords must contain:
+- Minimum 8 characters
+- At least 1 uppercase letter (A-Z)
+- At least 1 lowercase letter (a-z)
+- At least 1 number (0-9)
+- At least 1 special character (@$!%*?&#)
+
+Valid examples:
+- `Student@2026`
+- `Faculty#Pass123`
+- `TempPass$456`
+
+Invalid examples:
+- `password` (no uppercase, number, special)
+- `Pass123` (no special character)
+- `Pass@` (less than 8 characters)
+
+### **Complete Admin Test Checklist**
+
+Admin Authentication:
+- ✅ Login as admin
+- ✅ Get admin profile (auth/me)
+- ✅ Verify admin role in JWT
+
+User Management:
+- ✅ Create student account
+- ✅ Create faculty account
+- ✅ Get all users
+- ✅ Filter by role (student/faculty)
+- ✅ Filter by status (active/inactive)
+- ✅ Get user by ID
+- ✅ Update user details
+- ✅ Change user role
+- ✅ Activate user
+- ✅ Deactivate user
+- ✅ Delete user
+
+Admin Profile:
+- ✅ Get admin profile
+- ✅ Update admin profile
+- ✅ Upload admin photo (JPG/PNG, 5MB max)
+
+System Stats:
+- ✅ Get user statistics
+- ✅ Verify totalAdmins = 1
+- ✅ Verify counts match
+
+Security Tests:
+- ✅ Cannot create admin via API
+- ✅ Weak password rejected
+- ✅ Invalid email rejected
+- ✅ Student cannot access admin routes (403)
+- ✅ Inactive user cannot login (403)
+- ✅ Admin cannot delete self (403)
+- ✅ Unauthorized requests blocked (401)
+
+### **Expected Admin Responses**
+
+**Success Responses**:
+```json
+{
+  "success": true,
+  "message": "Operation successful",
+  "data": { ... }
+}
+```
+
+**Error Responses**:
+```json
+{
+  "success": false,
+  "message": "Error description"
+}
+```
+
+**Status Codes**:
+- 200: Success (GET, PUT, PATCH, DELETE)
+- 201: Created (POST)
+- 400: Validation error
+- 401: Unauthorized (no/invalid token)
+- 403: Forbidden (wrong role or restricted action)
+- 404: Not found
+
+---
+
+This guide now covers **ALL 60+ API endpoints** including the complete Admin System! 🛡️

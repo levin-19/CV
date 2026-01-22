@@ -1,6 +1,11 @@
 /**
  * Authentication Middleware
  * Protects routes and verifies JWT tokens
+ * 
+ * Role Hierarchy:
+ * - admin: Full system access, can manage all users and content
+ * - faculty: Can manage own profile, view students
+ * - student: Can manage own content, view faculty
  */
 
 const jwt = require('jsonwebtoken');
@@ -82,7 +87,13 @@ const protect = async (req, res, next) => {
 /**
  * Authorize by role - Check if user has required role
  * Must be used AFTER protect middleware
- * @param  {...string} roles - Allowed roles (e.g., 'admin', 'student')
+ * 
+ * Role Responsibilities:
+ * - admin: Manage users, faculty, all content, system settings
+ * - faculty: Manage own profile, view student directory
+ * - student: Manage own notes/assignments, view faculty directory
+ * 
+ * @param  {...string} roles - Allowed roles (e.g., 'admin', 'faculty', 'student')
  */
 const authorize = (...roles) => {
     return (req, res, next) => {
@@ -96,7 +107,51 @@ const authorize = (...roles) => {
     };
 };
 
+/**
+ * Check if user is faculty - specific middleware for faculty routes
+ */
+const isFaculty = (req, res, next) => {
+    if (req.user.role !== 'faculty') {
+        return res.status(403).json({
+            success: false,
+            message: 'Access denied. Faculty only.'
+        });
+    }
+    next();
+};
+
+/**
+ * Check if user is admin - specific middleware for admin routes
+ */
+const isAdmin = (req, res, next) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({
+            success: false,
+            message: 'Access denied. Admin only.'
+        });
+    }
+    next();
+};
+
+/**
+ * Check if user can view faculty profiles
+ * Students, faculty, and admin can all view
+ */
+const canViewFaculty = (req, res, next) => {
+    const allowedRoles = ['student', 'faculty', 'admin'];
+    if (!allowedRoles.includes(req.user.role)) {
+        return res.status(403).json({
+            success: false,
+            message: 'Access denied.'
+        });
+    }
+    next();
+};
+
 module.exports = {
     protect,
-    authorize
+    authorize,
+    isFaculty,
+    isAdmin,
+    canViewFaculty
 };

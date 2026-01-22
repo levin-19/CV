@@ -133,10 +133,118 @@ const assignmentValidation = [
     handleValidationErrors
 ];
 
+/**
+ * Faculty validation rules (for create)
+ */
+const facultyValidation = [
+    body('fullName')
+        .trim()
+        .notEmpty()
+        .withMessage('Full name is required')
+        .isLength({ min: 2, max: 100 })
+        .withMessage('Full name must be between 2 and 100 characters'),
+    
+    body('designation')
+        .trim()
+        .notEmpty()
+        .withMessage('Designation is required')
+        .isIn([
+            'Lecturer',
+            'Senior Lecturer',
+            'Assistant Professor',
+            'Associate Professor',
+            'Professor',
+            'Visiting Faculty',
+            'Adjunct Professor',
+            'Department Head'
+        ])
+        .withMessage('Invalid designation'),
+    
+    body('department')
+        .trim()
+        .notEmpty()
+        .withMessage('Department is required')
+        .isLength({ max: 100 })
+        .withMessage('Department cannot exceed 100 characters'),
+    
+    body('email')
+        .trim()
+        .notEmpty()
+        .withMessage('Email is required')
+        .isEmail()
+        .withMessage('Please provide a valid email')
+        .normalizeEmail(),
+    
+    body('bio')
+        .optional()
+        .isLength({ max: 1000 })
+        .withMessage('Bio cannot exceed 1000 characters'),
+    
+    body('phone')
+        .optional()
+        .matches(/^[\d\s\-\+\(\)]+$/)
+        .withMessage('Please provide a valid phone number'),
+    
+    handleValidationErrors
+];
+
+/**
+ * Faculty update validation rules (all fields optional)
+ */
+const facultyUpdateValidation = [
+    body('fullName')
+        .optional()
+        .trim()
+        .isLength({ min: 2, max: 100 })
+        .withMessage('Full name must be between 2 and 100 characters'),
+    
+    body('designation')
+        .optional()
+        .trim()
+        .isIn([
+            'Lecturer',
+            'Senior Lecturer',
+            'Assistant Professor',
+            'Associate Professor',
+            'Professor',
+            'Visiting Faculty',
+            'Adjunct Professor',
+            'Department Head'
+        ])
+        .withMessage('Invalid designation'),
+    
+    body('department')
+        .optional()
+        .trim()
+        .isLength({ max: 100 })
+        .withMessage('Department cannot exceed 100 characters'),
+    
+    body('email')
+        .optional()
+        .trim()
+        .isEmail()
+        .withMessage('Please provide a valid email')
+        .normalizeEmail(),
+    
+    body('bio')
+        .optional()
+        .isLength({ max: 1000 })
+        .withMessage('Bio cannot exceed 1000 characters'),
+    
+    body('phone')
+        .optional()
+        .matches(/^[\d\s\-\+\(\)]+$/)
+        .withMessage('Please provide a valid phone number'),
+    
+    handleValidationErrors
+];
+
 module.exports = {
     registerValidation,
     loginValidation,
     noteValidation,
     assignmentValidation,
+    facultyValidation,
+    facultyUpdateValidation,
     handleValidationErrors
 };

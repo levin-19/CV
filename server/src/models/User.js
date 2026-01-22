@@ -1,6 +1,19 @@
 /**
  * User Model
  * Defines the schema for user accounts
+ * 
+ * Architecture: Single User collection for authentication
+ * - All users (student, faculty, admin) authenticate through this model
+ * - Role field determines access level and profile type
+ * - Profile data stored in separate collections (StudentProfile, FacultyProfile)
+ * 
+ * Why shared User model is better than separate auth tables:
+ * 1. Single authentication logic - no code duplication
+ * 2. Easy role management - just update the role field
+ * 3. Consistent JWT handling across all user types
+ * 4. Simpler database design - one source of truth for auth
+ * 5. Easy to extend - add new roles without new tables
+ * 6. Better security - centralized password hashing and validation
  */
 
 const mongoose = require('mongoose');
@@ -31,7 +44,7 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['student', 'admin'],
+        enum: ['student', 'faculty', 'admin'],
         default: 'student'
     },
     avatar: {
@@ -41,12 +54,34 @@ const userSchema = new mongoose.Schema({
     isActive: {
         type: Boolean,
         default: true
+    },
+    // Flag to check if profile is complete (for faculty)
+    profileCompleted: {
+        type: Boolean,
+        default: false
+    },
+    // Reference to admin who created this user (for audit trail)
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null
+    },
+    // Last login timestamp (for security monitoring)
+    lastLogin: {
+        type: Date,
+        default: null
+    },
+    // Temporary password flag (user must change on first login)
+    mustChangePassword: {
+        type: Boolean,
+        default: false
     }
 }, {
     timestamps: true // Automatically adds createdAt and updatedAt
 });
 
 // Index for faster queries
-userSchema.index({ email: 1 });
+// Note: email index is already created via unique: true constraint
+userSchema.index({ role: 1 });
 
 module.exports = mongoose.model('User', userSchema);

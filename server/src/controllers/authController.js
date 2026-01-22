@@ -6,6 +6,7 @@
 const User = require('../models/User');
 const { generateToken } = require('../utils/jwtHelper');
 const { hashPassword, comparePassword } = require('../utils/passwordHelper');
+const { logAuth } = require('../utils/activityLogger');
 
 /**
  * @desc    Register a new user
@@ -69,6 +70,9 @@ const login = async (req, res, next) => {
         // Check if user exists
         const user = await User.findOne({ email }).select('+password');
         if (!user) {
+            // Log failed login attempt
+            await logAuth.loginFailed(email, req);
+            
             return res.status(401).json({
                 success: false,
                 message: 'Invalid email or password'
@@ -78,11 +82,29 @@ const login = async (req, res, next) => {
         // Check password
         const isMatch = await comparePassword(password, user.password);
         if (!isMatch) {
+            // Log failed login attempt
+            await logAuth.loginFailed(email, req);
+            
             return res.status(401).json({
                 success: false,
                 message: 'Invalid email or password'
             });
         }
+
+        // Check if account is active
+        if (!user.isActive) {
+            return res.status(403).json({
+                success: false,
+                message: 'Account has been deactivated. Please contact administrator.'
+            });
+        }
+
+        // Update last login
+        user.lastLogin = new Date();
+        await user.save();
+
+        // Log successful login
+        await logAuth.loginSuccess(user._id, user.role, req);
 
         // Generate JWT token
         const token = generateToken(user._id);
@@ -95,7 +117,8 @@ const login = async (req, res, next) => {
                     id: user._id,
                     name: user.name,
                     email: user.email,
-                    role: user.role
+                    role: user.role,
+                    mustChangePassword: user.mustChangePassword || false
                 },
                 token
             }
@@ -281,6 +304,56 @@ const updateUserStatus = async (req, res, next) => {
     }
 };
 
+/**
+ * @desc    Update user details (Admin only)
+ * @route   PUT /api/auth/user/:id
+ * @access  Private (Admin only)
+ */
+const updateUser = async (req, res, next) => {
+    try {
+        const { name, email, role, password } = req.body;
+        const userId = req.params.id;
+
+        // Find user
+        const user = await User.findById(userId);
+        
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        // Update fields
+        if (name) user.name = name;
+        if (email) user.email = email;
+        if (role) user.role = role;
+        
+        // Update password if provided
+        if (password) {
+            const { hashPassword } = require('../utils/passwordHelper');
+            user.password = await hashPassword(password);
+        }
+
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: 'User updated successfully',
+            data: {
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                isActive: user.isActive
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     register,
     login,
@@ -288,5 +361,6 @@ module.exports = {
     logout,
     deleteUser,
     getAllUsers,
-    updateUserStatus
+    updateUserStatus,
+    updateUser
 };

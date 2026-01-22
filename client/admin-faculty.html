@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Management - Admin Panel - CourseVault</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>CourseVault Admin</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a href="faculty.html"><i class="fas fa-chalkboard-teacher"></i> Faculty Directory</a></li>
+            <li><a href="admin-faculty.html" class="active"><i class="fas fa-users-cog"></i> Manage Faculty</a></li>
+        </ul>
+        <div class="nav-actions">
+            <span class="user-name" id="userName"></span>
+            <button class="btn btn-logout" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-users-cog"></i> Faculty Management</h1>
+                <p>Manage faculty profiles and user accounts</p>
+            </div>
+            <button class="btn btn-primary" onclick="openCreateModal()">
+                <i class="fas fa-user-plus"></i> Add Faculty
+            </button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #eef2ff; color: #4f46e5;">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalFaculty">0</h3>
+                    <p>Total Faculty</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #dcfce7; color: #16a34a;">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="activeFaculty">0</h3>
+                    <p>Active Faculty</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #fef2f2; color: #dc2626;">
+                    <i class="fas fa-user-times"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="inactiveFaculty">0</h3>
+                    <p>Inactive Faculty</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #fef3c7; color: #d97706;">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="noProfileFaculty">0</h3>
+                    <p>No Profile</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="filter-bar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search by name, email, or department...">
+            </div>
+            <div class="filter-options">
+                <select id="statusFilter" onchange="loadFacultyList()">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+                <select id="profileFilter" onchange="loadFacultyList()">
+                    <option value="">All Profiles</option>
+                    <option value="complete">Has Profile</option>
+                    <option value="incomplete">No Profile</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Faculty Table -->
+        <div class="admin-table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Status</th>
+                        <th>Profile</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="facultyTableBody">
+                    <tr>
+                        <td colspan="8" class="loading-row">
+                            <div class="spinner"></div>
+                            <p>Loading faculty...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div id="pagination" class="pagination" style="display: none;">
+            <button id="prevPage" class="btn btn-secondary" onclick="changePage(-1)">
+                <i class="fas fa-chevron-left"></i> Previous
+            </button>
+            <span id="pageInfo">Page 1 of 1</span>
+            <button id="nextPage" class="btn btn-secondary" onclick="changePage(1)">
+                Next <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- Create/Edit Faculty Modal -->
+    <div id="facultyModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Faculty User</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="facultyForm" onsubmit="saveFaculty(event)">
+                <div class="form-section">
+                    <h3><i class="fas fa-user"></i> User Account</h3>
+                    
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" required placeholder="Dr. John Doe">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" required placeholder="john.doe@university.edu">
+                    </div>
+
+                    <div class="form-group" id="passwordGroup">
+                        <label for="password">Password *</label>
+                        <input type="password" id="password" minlength="6" placeholder="Minimum 6 characters">
+                        <small>Leave blank to keep existing password (for edits)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="role">Role *</label>
+                        <select id="role" required>
+                            <option value="faculty">Faculty</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fas fa-save"></i> Save User
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="profileModal" class="modal hidden">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h2>Edit Faculty Profile</h2>
+                <button class="close-btn" onclick="closeProfileModal()">&times;</button>
+            </div>
+            <form id="profileForm" onsubmit="saveProfile(event)">
+                <input type="hidden" id="profileFacultyId">
+                
+                <div class="form-grid">
+                    <div class="form-section">
+                        <h3><i class="fas fa-user"></i> Basic Information</h3>
+                        
+                        <div class="form-group">
+                            <label for="profileFullName">Full Name *</label>
+                            <input type="text" id="profileFullName" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profileDesignation">Designation *</label>
+                                <select id="profileDesignation" required>
+                                    <option value="">Select...</option>
+                                    <option value="Lecturer">Lecturer</option>
+                                    <option value="Senior Lecturer">Senior Lecturer</option>
+                                    <option value="Assistant Professor">Assistant Professor</option>
+                                    <option value="Associate Professor">Associate Professor</option>
+                                    <option value="Professor">Professor</option>
+                                    <option value="Visiting Faculty">Visiting Faculty</option>
+                                    <option value="Adjunct Professor">Adjunct Professor</option>
+                                    <option value="Department Head">Department Head</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="profileDepartment">Department *</label>
+                                <input type="text" id="profileDepartment" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3><i class="fas fa-address-card"></i> Contact</h3>
+                        
+                        <div class="form-group">
+                            <label for="profileEmail">University Email *</label>
+                            <input type="email" id="profileEmail" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profilePhone">Phone</label>
+                                <input type="tel" id="profilePhone">
+                            </div>
+                            <div class="form-group">
+                                <label for="profileOffice">Office Location</label>
+                                <input type="text" id="profileOffice">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section full-width">
+                        <h3><i class="fas fa-info-circle"></i> Additional Info</h3>
+                        
+                        <div class="form-group">
+                            <label for="profileBio">Biography</label>
+                            <textarea id="profileBio" rows="4"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profileOfficeHours">Office Hours</label>
+                            <textarea id="profileOfficeHours" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeProfileModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="profileSubmitBtn">
+                        <i class="fas fa-save"></i> Save Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal hidden">
+        <div class="modal-content small-modal">
+            <div class="modal-header">
+                <h2>Confirm Delete</h2>
+                <button class="close-btn" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><i class="fas fa-exclamation-triangle" style="color: #ef4444; font-size: 3rem; display: block; text-align: center; margin-bottom: 1rem;"></i></p>
+                <p style="text-align: center;">Are you sure you want to delete this faculty member?</p>
+                <p style="text-align: center; font-weight: 600;" id="deleteFacultyName"></p>
+                <p style="text-align: center; color: #6b7280; font-size: 0.9rem;">This action cannot be undone.</p>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/admin-faculty.js"></script>
+</body>
+</html>

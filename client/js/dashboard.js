@@ -12,6 +12,14 @@ if (!token) {
 // Set user name in navbar
 document.getElementById('user-name').textContent = user.name || 'User';
 
+// Show role-specific links
+if (user.role === 'admin') {
+    document.getElementById('adminLink').style.display = 'block';
+}
+if (user.role === 'faculty') {
+    document.getElementById('facultyDashLink').style.display = 'block';
+}
+
 // Handle logout
 document.getElementById('logout-btn').addEventListener('click', () => {
     localStorage.removeItem('token');

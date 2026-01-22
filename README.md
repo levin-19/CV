@@ -60,11 +60,33 @@ The platform follows modern web development practices with a **RESTful API backe
 - ✅ View exam schedules with venue and time details
 - ✅ Filter assignments by status (pending, in-progress, submitted, graded)
 - ✅ Tag-based organization for easy discovery
+- ✅ **Browse faculty directory** 👩‍🏫
+- ✅ **Search faculty by name, department, or courses** 👩‍🏫
+- ✅ **View faculty profiles with contact info** 👩‍🏫
 
-### **For Administrators:**
-- ✅ View all registered users
-- ✅ Delete user accounts
-- ✅ Role-based access control
+### **For Faculty:** 👩‍🏫 **NEW**
+- ✅ **Faculty login with role-based access**
+- ✅ **Create and manage own faculty profile**
+- ✅ **Upload profile photo (JPG/PNG, 5MB max)**
+- ✅ **Add courses taught, office hours, bio**
+- ✅ **Update contact information**
+- ✅ **Profile separated from authentication (secure architecture)**
+
+### **For Administrators (Super Admin):** 🛡️ **NEW**
+- ✅ **Super Admin system authority**
+- ✅ **Create all users (students & faculty)**
+- ✅ **Assign and modify user roles**
+- ✅ **Activate/deactivate user accounts**
+- ✅ **Delete any user or profile**
+- ✅ **Manage admin profile with photo**
+- ✅ **View system statistics (user counts)**
+- ✅ **Single admin policy (created via seed script)**
+- ✅ **Protected admin account (cannot delete self)**
+- ✅ **Track user creation and activity**
+- ✅ **Manage faculty profiles (CRUD)** 👩‍🏫
+- ✅ **Upload faculty profile photos** 👩‍🏫
+- ✅ **Set temporary passwords for new users**
+- ✅ **Force password change on first login**
 
 ### **Technical Features:**
 - ✅ RESTful API design
@@ -122,6 +144,10 @@ The platform follows modern web development practices with a **RESTful API backe
 │  │   Login   │  │ Dashboard │  │  Notes/Assignments   │    │
 │  │   Page    │  │   Page    │  │      Pages           │    │
 │  └───────────┘  └───────────┘  └──────────────────────┘    │
+│  ┌───────────┐  ┌───────────────────────────────────┐       │
+│  │   Admin   │  │     Admin User Management         │       │
+│  │ Dashboard │  │     (Super Admin Only)            │       │
+│  └───────────┘  └───────────────────────────────────┘       │
 └─────────────────────────────────────────────────────────────┘
                             │
                             │ HTTP REST API (JSON)
@@ -134,18 +160,22 @@ The platform follows modern web development practices with a **RESTful API backe
 │  ┌──────────────────────────────────────────────────────┐  │
 │  │                  Middleware Layer                     │  │
 │  │  • CORS  • Body Parser  • JWT Auth  • Validation    │  │
+│  │  • authorize('admin')  • authorize('faculty')        │  │
 │  └──────────────────────────────────────────────────────┘  │
 │  ┌──────────────────────────────────────────────────────┐  │
 │  │                  Routes Layer                         │  │
-│  │  /api/auth  /api/notes  /api/assignments  /api/...  │  │
+│  │  /api/auth  /api/notes  /api/assignments            │  │
+│  │  /api/admin  /api/faculty  /api/resources           │  │
 │  └──────────────────────────────────────────────────────┘  │
 │  ┌──────────────────────────────────────────────────────┐  │
 │  │                Controllers Layer                      │  │
-│  │  authController  noteController  assignmentController│  │
+│  │  authController  noteController  adminController     │  │
+│  │  facultyController  resourceController               │  │
 │  └──────────────────────────────────────────────────────┘  │
 │  ┌──────────────────────────────────────────────────────┐  │
 │  │                  Models Layer                         │  │
 │  │  User  Note  Assignment  Resource  Exam              │  │
+│  │  FacultyProfile  AdminProfile                        │  │
 │  └──────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────┘
                             │
@@ -154,10 +184,39 @@ The platform follows modern web development practices with a **RESTful API backe
 ┌─────────────────────────────────────────────────────────────┐
 │                    DATABASE (MongoDB)                        │
 │                                                               │
-│  ┌──────┐  ┌──────┐  ┌────────────┐  ┌─────────┐  ┌─────┐ │
-│  │Users │  │Notes │  │Assignments │  │Resources│  │Exams│ │
-│  └──────┘  └──────┘  └────────────┘  └─────────┘  └─────┘ │
+│  ┌──────┐  ┌──────┐  ┌────────────┐  ┌─────────┐  ┌─────┐  │
+│  │Users │  │Notes │  │Assignments │  │Resources│  │Exams│  │
+│  └──────┘  └──────┘  └────────────┘  └─────────┘  └─────┘  │
+│  ┌─────────────────┐  ┌─────────────────┐                   │
+│  │FacultyProfiles  │  │  AdminProfile   │                   │
+│  └─────────────────┘  └─────────────────┘                   │
 └─────────────────────────────────────────────────────────────┘
+```
+
+**Role-Based Authorization Hierarchy:**
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        SUPER ADMIN                           │
+│                     (Single Account)                         │
+│  • Full system access                                        │
+│  • Create/delete all users                                   │
+│  • Assign/change roles                                       │
+│  • Activate/deactivate accounts                              │
+│  • Manage all profiles                                       │
+│  • Cannot delete self or change own role                     │
+└──────────────────────┬───────────────────────────────────────┘
+                       │ Creates & Manages
+        ┌──────────────┴──────────────┐
+        ▼                              ▼
+┌───────────────────┐          ┌───────────────────┐
+│      FACULTY      │          │      STUDENT      │
+│  • View students  │          │  • View own data  │
+│  • Manage profile │          │  • Create notes   │
+│  • Upload photo   │          │  • Assignments    │
+│  • Office hours   │          │  • View resources │
+│  • Bio & courses  │          │  • View faculty   │
+└───────────────────┘          └───────────────────┘
 ```
 
 **Key Design Patterns:**
@@ -166,6 +225,8 @@ The platform follows modern web development practices with a **RESTful API backe
 - **Middleware Pipeline**: Request → Auth → Validation → Controller → Response
 - **JWT Authentication**: Stateless token-based auth
 - **Repository Pattern**: Mongoose models as data access layer
+- **Role-Based Access Control (RBAC)**: Three-tier authorization
+- **Single Admin Pattern**: One super admin created via seed script
 
 ---
 
@@ -333,7 +394,39 @@ python -m http.server 3000
 ╚═══════════════════════════════════════════╝
 ```
 
-### **Step 6: Test API Health**
+### **Step 6: Create Super Admin Account** 🛡️ **IMPORTANT**
+
+Run the admin seed script **ONE TIME ONLY**:
+```bash
+cd server
+node src/seeds/createAdmin.js
+```
+
+You should see:
+```
+🛡️  ============================================
+    CourseVault Admin Seed Script
+    ============================================
+✅  Admin created successfully!
+📧  Email: admin@coursevault.edu
+🔑  Password: Admin@2026Secure!
+🛡️  Role: Super Admin
+⚠️  IMPORTANT: Change password after first login
+    This script can only be run once!
+```
+
+**Default Admin Credentials:**
+- **Email**: `admin@coursevault.edu`
+- **Password**: `Admin@2026Secure!`
+
+**Security Notes:**
+- ⚠️ Change password immediately after first login
+- ⚠️ Only ONE admin can exist in the system
+- ⚠️ Admin cannot be created via API endpoints
+- ⚠️ Admin account cannot be deleted or deactivated
+- ⚠️ If you need to reset admin, manually delete from MongoDB and re-run seed script
+
+### **Step 7: Test API Health**
 Open browser or Postman:
 ```
 GET http://localhost:5000/api/health
@@ -421,6 +514,73 @@ GET    /exams/:id               # Get single exam (Protected)
 PUT    /exams/:id               # Update exam (Protected)
 DELETE /exams/:id               # Delete exam (Protected)
 ```
+
+### **Faculty Profile** (`/faculty`) 👩‍🏫
+```
+# Public Routes (All authenticated users)
+GET    /faculty                    # Get all faculty profiles (Protected)
+GET    /faculty/search?q=query     # Search faculty (Protected)
+GET    /faculty/profile/:id        # Get faculty profile by ID (Protected)
+
+# Faculty Own Profile Routes
+GET    /faculty/profile/me         # Get own profile (Faculty only)
+POST   /faculty/profile/me         # Create/update own profile (Faculty only)
+PUT    /faculty/profile/me         # Update own profile (Faculty only)
+POST   /faculty/profile/upload     # Upload profile image (Faculty only)
+
+# Admin Routes
+POST   /faculty/profile            # Admin creates faculty profile (Admin only)
+PUT    /faculty/:id                # Admin update any profile (Admin only)
+PATCH  /faculty/:id/status         # Update status (Admin only)
+DELETE /faculty/:id                # Delete faculty profile (Admin only)
+```
+
+### **Admin System** (`/admin`) 🛡️ **NEW**
+```
+# User Management
+POST   /admin/users                # Create new user (student/faculty) (Admin only)
+GET    /admin/users                # Get all users with filters (Admin only)
+GET    /admin/users/:id            # Get user by ID (Admin only)
+PUT    /admin/users/:id            # Update user details (Admin only)
+PATCH  /admin/users/:id/role       # Assign/change user role (Admin only)
+PATCH  /admin/users/:id/status     # Activate/deactivate user (Admin only)
+DELETE /admin/users/:id            # Delete user (Admin only)
+
+# Admin Profile
+GET    /admin/profile/me           # Get admin profile (Admin only)
+PUT    /admin/profile/me           # Update admin profile (Admin only)
+POST   /admin/profile/upload       # Upload admin profile image (Admin only)
+
+# System Statistics
+GET    /admin/stats                # Get system statistics (Admin only)
+```
+
+**Admin API Security Rules:**
+- ✅ All routes require `Authorization: Bearer <JWT_TOKEN>`
+- ✅ All routes require `role: 'admin'` in JWT payload
+- ✅ Admin cannot delete or deactivate own account
+- ✅ Admin cannot change own role
+- ✅ Only ONE admin can exist in the system
+- ✅ Cannot create additional admin users via API
+- ✅ Temporary passwords must be changed on first login
+- ✅ Strong password validation (8+ chars, uppercase, lowercase, number, special char)
+
+**Role-Based Access Control:**
+| Route                     | Student | Faculty | Admin |
+|---------------------------|:-------:|:-------:|:-----:|
+| GET /faculty              |   ✅    |   ✅    |  ✅   |
+| GET /faculty/search       |   ✅    |   ✅    |  ✅   |
+| GET /faculty/profile/:id  |   ✅    |   ✅    |  ✅   |
+| GET /faculty/profile/me   |   ❌    |   ✅    |  ❌   |
+| POST /faculty/profile/me  |   ❌    |   ✅    |  ❌   |
+| POST /faculty/profile     |   ❌    |   ❌    |  ✅   |
+| PUT /faculty/:id          |   ❌    |   ❌    |  ✅   |
+| PATCH /faculty/:id/status |   ❌    |   ❌    |  ✅   |
+| DELETE /faculty/:id       |   ❌    |   ❌    |  ✅   |
+| POST /admin/users         |   ❌    |   ❌    |  ✅   |
+| GET /admin/users          |   ❌    |   ❌    |  ✅   |
+| PUT /admin/users/:id      |   ❌    |   ❌    |  ✅   |
+| DELETE /admin/users/:id   |   ❌    |   ❌    |  ✅   |
 
 📘 **Complete API Documentation**: See [CRUD_APIS.md](CRUD_APIS.md)
 
@@ -546,21 +706,261 @@ const uploadFile = async (assignmentId, file) => {
 
 ---
 
+---
+
+## 🛡️ Admin System Usage Guide
+
+### **1. Initial Admin Setup**
+
+**Create Admin Account (ONE TIME ONLY):**
+```bash
+cd server
+node src/seeds/createAdmin.js
+```
+
+**Login as Admin:**
+```bash
+# Use these credentials:
+Email: admin@coursevault.edu
+Password: Admin@2026Secure!
+
+# ⚠️ Change password immediately after first login
+```
+
+### **2. Admin Dashboard**
+
+Access the admin dashboard at: `http://localhost:3000/admin-dashboard.html`
+
+**Dashboard Features:**
+- 📊 System statistics (total users, students, faculty, active users)
+- 👤 Admin profile management
+- 📸 Upload admin profile photo (JPG/PNG, 5MB max)
+- 🔗 Quick actions: Create users, manage users/faculty
+- 📋 System information and role hierarchy
+
+### **3. User Management**
+
+**Create Student Account:**
+```javascript
+POST /api/admin/users
+{
+    "name": "John Doe",
+    "email": "john.doe@university.edu",
+    "password": "TempPass@2026",
+    "role": "student"
+}
+```
+
+**Create Faculty Account:**
+```javascript
+POST /api/admin/users
+{
+    "name": "Dr. Jane Smith",
+    "email": "jane.smith@university.edu",
+    "password": "TempPass@2026",
+    "role": "faculty"
+}
+```
+
+**Filter Users:**
+```bash
+# Get all students
+GET /api/admin/users?role=student
+
+# Get active users only
+GET /api/admin/users?isActive=true
+
+# Search by name or email
+GET /api/admin/users?search=john
+```
+
+**Change User Role:**
+```javascript
+PATCH /api/admin/users/{userId}/role
+{
+    "role": "faculty"  // or "student"
+}
+```
+
+**Activate/Deactivate User:**
+```javascript
+PATCH /api/admin/users/{userId}/status
+{
+    "isActive": false  // or true
+}
+```
+
+**Delete User:**
+```javascript
+DELETE /api/admin/users/{userId}
+// ⚠️ Cannot delete admin account
+// ⚠️ This action cannot be undone
+```
+
+### **4. Admin Security Rules**
+
+**What Admin CAN Do:**
+- ✅ Create unlimited student and faculty accounts
+- ✅ Assign or change user roles (student ↔ faculty)
+- ✅ Activate or deactivate any user account
+- ✅ Delete any user or profile (except admin)
+- ✅ View all system data and statistics
+- ✅ Update admin profile and upload photo
+- ✅ Set temporary passwords for new users
+
+**What Admin CANNOT Do:**
+- ❌ Delete own admin account
+- ❌ Deactivate own admin account
+- ❌ Change own role from admin
+- ❌ Create additional admin users via API
+- ❌ Bypass password validation rules
+
+### **5. Password Requirements**
+
+All user passwords must meet these criteria:
+- Minimum 8 characters
+- At least one uppercase letter (A-Z)
+- At least one lowercase letter (a-z)
+- At least one number (0-9)
+- At least one special character (@$!%*?&#)
+
+Example valid passwords:
+- `Student@2026`
+- `Faculty#Pass123`
+- `SecurePass$456`
+
+### **6. Admin Frontend Pages**
+
+| Page | URL | Purpose |
+|------|-----|---------|
+| **Admin Dashboard** | `/admin-dashboard.html` | System overview and stats |
+| **User Management** | `/admin-users.html` | Create, edit, delete users |
+| **Faculty Management** | `/admin-faculty.html` | Manage faculty profiles |
+
+### **7. Admin Workflow Example**
+
+**Scenario: Onboard a New Faculty Member**
+
+```bash
+# Step 1: Create faculty user account
+POST /api/admin/users
+{
+    "name": "Prof. Alice Johnson",
+    "email": "alice.johnson@university.edu",
+    "password": "Welcome@2026",
+    "role": "faculty"
+}
+
+# Step 2: Faculty receives credentials and logs in
+# Password must be changed on first login
+
+# Step 3: Faculty creates own profile
+POST /api/faculty/profile/me
+{
+    "department": "Computer Science",
+    "designation": "Associate Professor",
+    "officeLocation": "Building A, Room 301",
+    "contactNumber": "+1-555-0100",
+    ...
+}
+
+# Step 4: Faculty uploads profile photo
+POST /api/faculty/profile/upload
+[FormData with image file]
+```
+
+### **8. Admin API Quick Reference**
+
+```bash
+# Authentication
+POST /api/auth/login
+Header: { "Content-Type": "application/json" }
+Body: { "email": "admin@coursevault.edu", "password": "..." }
+Response: { "token": "eyJhbGc...", "user": {...} }
+
+# Get all users
+GET /api/admin/users
+Header: { "Authorization": "Bearer <token>" }
+
+# Create user
+POST /api/admin/users
+Header: { "Authorization": "Bearer <token>", "Content-Type": "application/json" }
+Body: { "name": "...", "email": "...", "password": "...", "role": "student" }
+
+# System statistics
+GET /api/admin/stats
+Header: { "Authorization": "Bearer <token>" }
+Response: {
+    "totalUsers": 150,
+    "totalStudents": 130,
+    "totalFaculty": 19,
+    "totalAdmins": 1,
+    "activeUsers": 145
+}
+```
+
+### **9. Troubleshooting Admin Issues**
+
+**Problem: Cannot login as admin**
+```bash
+# Solution 1: Check credentials
+Email: admin@coursevault.edu (exact match)
+Password: Admin@2026Secure! (case-sensitive)
+
+# Solution 2: Reset admin account
+# Delete from MongoDB and re-run seed script
+mongo coursevault
+db.users.deleteOne({ email: "admin@coursevault.edu" })
+db.adminprofiles.deleteMany({})
+# Then run: node src/seeds/createAdmin.js
+```
+
+**Problem: "Admin already exists" error**
+```bash
+# Check MongoDB
+mongo coursevault
+db.users.findOne({ role: "admin" })
+
+# If admin exists but you can't login, reset password manually
+db.users.updateOne(
+    { role: "admin" },
+    { $set: { password: "<bcrypt-hash>" } }
+)
+```
+
+**Problem: Cannot create additional admin**
+```
+This is by design. Only ONE admin can exist.
+Use role assignment to give admin privileges if needed (not recommended).
+```
+
+**Problem: Token expired**
+```bash
+# Solution: Login again to get new token
+POST /api/auth/login
+# Tokens expire after 30 days (configurable in .env)
+```
+
+---
+
 ## 🔒 Security Features
 
 | Feature | Implementation |
 |---------|----------------|
 | **Password Security** | bcrypt hashing (10 rounds) |
 | **Authentication** | JWT token-based (stateless) |
-| **Authorization** | Role-based access control (student/admin) |
-| **Input Validation** | express-validator on all input (40+ endpoints)
-- [FILE_UPLOAD.md](FILE_UPLOAD.md) - File upload implementation with Multer
-- [VALIDATION_ERROR_HANDLING.md](VALIDATION_ERROR_HANDLING.md) - Input validation & error handling
-- [ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md) - Environment configuration guide
-- [POSTMAN_GUIDE.md](POSTMAN_GUIDE.md) - Completedata in .env (not in Git) |
+| **Authorization** | Role-based access control (student/faculty/admin) 🛡️ |
+| **Input Validation** | express-validator on all input (50+ endpoints) |
+| **Single Admin Policy** | Only one admin account (seed script) 🛡️ |
+| **Admin Protection** | Cannot delete/deactivate self 🛡️ |
+| **Password Validation** | Strong password requirements (8+ chars, mixed case, numbers, special) 🛡️ |
+| **Account Status** | Inactive users cannot login 🛡️ |
+| **Token Tracking** | lastLogin timestamp for all users 🛡️ |
+| **Sensitive Data** | Passwords excluded from all responses |
+| **CORS Protection** | Restricted to configured CLIENT_URL |
+| **Environment Secrets** | Sensitive data in .env (not in Git) |
 | **Error Handling** | Centralized error middleware |
 | **Token Expiration** | Configurable JWT expiration (default: 30d) |
-| **No Password in Responses** | Password field excluded from queries |
 
 ---
 
