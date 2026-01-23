@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - CourseVault</title>
+    <link rel="stylesheet" href="css/student-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🎓 CourseVault</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="faculty-dashboard.html" class="active">Dashboard</a></li>
+            <li><a href="notes.html">Notes</a></li>
+            <li><a href="assignments.html">Assignments</a></li>
+            <li><a href="resources.html">Resources</a></li>
+            <li><a href="exams.html">Exams</a></li>
+            <li><a href="faculty.html">Faculty</a></li>
+        </ul>
+        <div class="nav-user">
+            <span id="user-name">Loading...</span>
+            <button id="logout-btn" class="btn btn-secondary">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <h2>Faculty Dashboard</h2>
+            <p class="subtitle">Manage your profile and view academic content</p>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-info">
+                        <h3 id="notes-count">0</h3>
+                        <p>Total Notes</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-info">
+                        <h3 id="assignments-count">0</h3>
+                        <p>Assignments</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🔗</div>
+                    <div class="stat-info">
+                        <h3 id="resources-count">0</h3>
+                        <p>Resources</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-info">
+                        <h3 id="exams-count">0</h3>
+                        <p>Upcoming Exams</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="section">
+                <h3>Quick Actions</h3>
+                <div class="quick-actions">
+                    <a href="notes.html" class="action-card">
+                        <div class="action-icon">📝</div>
+                        <div class="action-text">
+                            <h4>Create Note</h4>
+                            <p>Add study notes</p>
+                        </div>
+                    </a>
+
+                    <a href="assignments.html" class="action-card">
+                        <div class="action-icon">📚</div>
+                        <div class="action-text">
+                            <h4>New Assignment</h4>
+                            <p>Track assignments</p>
+                        </div>
+                    </a>
+
+                    <a href="resources.html" class="action-card">
+                        <div class="action-icon">🔗</div>
+                        <div class="action-text">
+                            <h4>Add Resource</h4>
+                            <p>Save learning materials</p>
+                        </div>
+                    </a>
+
+                    <a href="exams.html" class="action-card">
+                        <div class="action-icon">📅</div>
+                        <div class="action-text">
+                            <h4>Schedule Exam</h4>
+                            <p>Add exam date</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="section">
+                <h3>Recent Notes</h3>
+                <div id="recent-notes" class="items-list">
+                    <p class="loading">Loading recent notes...</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Pending Assignments</h3>
+                <div id="pending-assignments" class="items-list">
+                    <p class="loading">Loading assignments...</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Upcoming Exams</h3>
+                <div id="upcoming-exams" class="items-list">
+                    <p class="loading">Loading exams...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // API Configuration
+        const API_URL = 'http://localhost:5000/api';
+
+        // Check authentication
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+
+        // Verify user is faculty
+        if (user.role !== 'faculty') {
+            if (user.role === 'admin') {
+                window.location.href = 'admin-dashboard.html';
+            } else if (user.role === 'student') {
+                window.location.href = 'student-dashboard.html';
+            }
+        }
+
+        // Set user name in navbar
+        document.getElementById('user-name').textContent = user.name || 'User';
+
+        // Handle logout
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        });
+
+        // Fetch dashboard statistics
+        async function fetchDashboardStats() {
+            try {
+                // Fetch notes count
+                const notesResponse = await fetch(`${API_URL}/notes`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const notesData = await notesResponse.json();
+                const notesCount = notesData.success ? notesData.data.length : 0;
+                document.getElementById('notes-count').textContent = notesCount;
+                
+                // Fetch assignments count
+                const assignmentsResponse = await fetch(`${API_URL}/assignments`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const assignmentsData = await assignmentsResponse.json();
+                const assignmentsCount = assignmentsData.success ? assignmentsData.data.length : 0;
+                document.getElementById('assignments-count').textContent = assignmentsCount;
+                
+                // Fetch resources count
+                const resourcesResponse = await fetch(`${API_URL}/resources`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const resourcesData = await resourcesResponse.json();
+                const resourcesCount = resourcesData.success ? resourcesData.data.length : 0;
+                document.getElementById('resources-count').textContent = resourcesCount;
+                
+                // Fetch exams count
+                const examsResponse = await fetch(`${API_URL}/exams`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const examsData = await examsResponse.json();
+                const examsCount = examsData.success ? examsData.data.length : 0;
+                document.getElementById('exams-count').textContent = examsCount;
+                
+                // Display recent items
+                displayRecentNotes(notesData.data || []);
+                displayPendingAssignments(assignmentsData.data || []);
+                displayUpcomingExams(examsData.data || []);
+            } catch (error) {
+                console.error('Error fetching dashboard stats:', error);
+            }
+        }
+
+        // Display recent notes
+        function displayRecentNotes(notes) {
+            const container = document.getElementById('recent-notes');
+            
+            if (!notes || notes.length === 0) {
+                container.innerHTML = '<p class="loading">No notes yet. Create your first note!</p>';
+                return;
+            }
+            
+            const recentNotes = notes.slice(0, 5);
+            
+            container.innerHTML = recentNotes.map(note => `
+                <div class="item">
+                    <h4>${note.title}</h4>
+                    <p>${note.category} • ${new Date(note.createdAt).toLocaleDateString()}</p>
+                </div>
+            `).join('');
+        }
+
+        // Display pending assignments
+        function displayPendingAssignments(assignments) {
+            const container = document.getElementById('pending-assignments');
+            
+            const pendingAssignments = assignments.filter(a => a.status === 'pending' || a.status === 'in-progress');
+            
+            if (pendingAssignments.length === 0) {
+                container.innerHTML = '<p class="loading">No pending assignments. Great job!</p>';
+                return;
+            }
+            
+            const recentPending = pendingAssignments.slice(0, 5);
+            
+            container.innerHTML = recentPending.map(assignment => {
+                const dueDate = new Date(assignment.dueDate);
+                const isOverdue = dueDate < new Date();
+                
+                return `
+                    <div class="item">
+                        <h4>${assignment.title}</h4>
+                        <p>${assignment.subject} • Due: ${dueDate.toLocaleDateString()} ${isOverdue ? '<span style="color: red;">(Overdue!)</span>' : ''}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Display upcoming exams
+        function displayUpcomingExams(exams) {
+            const container = document.getElementById('upcoming-exams');
+            
+            const upcomingExams = exams.filter(exam => new Date(exam.date) >= new Date()).slice(0, 5);
+            
+            if (upcomingExams.length === 0) {
+                container.innerHTML = '<p class="loading">No upcoming exams scheduled.</p>';
+                return;
+            }
+            
+            container.innerHTML = upcomingExams.map(exam => {
+                const examDate = new Date(exam.date);
+                
+                return `
+                    <div class="item">
+                        <h4>${exam.subject}</h4>
+                        <p>${examDate.toLocaleDateString()} at ${exam.time} • ${exam.venue}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initialize dashboard
+        fetchDashboardStats();
+    </script>
+</body>
+
+</html>

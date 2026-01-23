@@ -4,6 +4,8 @@ const API_URL = 'http://localhost:5000/api';
 // State
 let users = [];
 let deleteUserId = null;
+let lastCreatedCredentials = null;
+let resetUserId = null;
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
@@ -86,6 +88,9 @@ function renderUsers(usersToRender) {
                             <option value="student" ${user.role === 'student' ? 'selected' : ''}>Student</option>
                             <option value="faculty" ${user.role === 'faculty' ? 'selected' : ''}>Faculty</option>
                         </select>
+                        <button class="btn-icon" onclick="openResetPasswordModal('${user._id}', '${user.name}', '${user.email}')" title="Reset Password">
+                            <i class="fas fa-key"></i>
+                        </button>
                         <button class="btn-icon" onclick="openEditModal('${user._id}')" title="Edit">
                             <i class="fas fa-edit"></i>
                         </button>
@@ -173,14 +178,26 @@ async function createUser(event) {
         // Validate email format
         if (!isValidEmail(userData.email)) {
             showToast('Please enter a valid email address', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-user-plus"></i> Create User';
             return;
         }
 
         // Validate password strength
         if (!isStrongPassword(userData.password)) {
             showToast('Password must be at least 8 characters with uppercase, lowercase, number, and special character', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-user-plus"></i> Create User';
             return;
         }
+
+        // Store credentials for display
+        lastCreatedCredentials = {
+            name: userData.name,
+            email: userData.email,
+            password: userData.password,
+            role: userData.role
+        };
 
         const response = await fetch(`${API_URL}/admin/users`, {
             method: 'POST',
@@ -197,6 +214,8 @@ async function createUser(event) {
             showToast(`User ${userData.name} created successfully`, 'success');
             closeCreateModal();
             loadUsers();
+            // Show credentials modal
+            showCredentialsModal();
         } else {
             showToast(data.message || 'Failed to create user', 'error');
         }
@@ -437,4 +456,151 @@ function checkAuth() {
 function logout() {
     localStorage.clear();
     window.location.href = 'index.html';
+}
+
+// Credentials Modal Functions
+function showCredentialsModal() {
+    if (!lastCreatedCredentials) return;
+
+    document.getElementById('credName').textContent = lastCreatedCredentials.name;
+    document.getElementById('credEmail').textContent = lastCreatedCredentials.email;
+    document.getElementById('credPassword').textContent = lastCreatedCredentials.password;
+    document.getElementById('credRole').textContent = capitalize(lastCreatedCredentials.role);
+    
+    document.getElementById('credentialsModal').classList.remove('hidden');
+}
+
+function closeCredentialsModal() {
+    document.getElementById('credentialsModal').classList.add('hidden');
+    lastCreatedCredentials = null;
+}
+
+function copyToClipboard(elementId) {
+    const element = document.getElementById(elementId);
+    const text = element.textContent;
+    
+    navigator.clipboard.writeText(text).then(() => {
+        showToast('Copied to clipboard!', 'success');
+    }).catch(err => {
+        console.error('Failed to copy:', err);
+        showToast('Failed to copy', 'error');
+    });
+}
+
+function copyAllCredentials() {
+    if (!lastCreatedCredentials) return;
+
+    const credentialsText = `
+CourseVault User Credentials
+============================
+
+Name: ${lastCreatedCredentials.name}
+Email (Username): ${lastCreatedCredentials.email}
+Temporary Password: ${lastCreatedCredentials.password}
+Role: ${capitalize(lastCreatedCredentials.role)}
+
+IMPORTANT: You must change your password on first login.
+
+Login URL: ${window.location.origin}/index.html
+    `.trim();
+
+    navigator.clipboard.writeText(credentialsText).then(() => {
+        showToast('All credentials copied to clipboard!', 'success');
+    }).catch(err => {
+        console.error('Failed to copy:', err);
+        showToast('Failed to copy', 'error');
+    });
+}
+
+// Reset Password Functions
+function openResetPasswordModal(userId, userName, userEmail) {
+    resetUserId = userId;
+    document.getElementById('resetUserId').value = userId;
+    document.getElementById('resetUserInfo').textContent = `${userName} (${userEmail})`;
+    document.getElementById('newPassword').value = '';
+    document.getElementById('resetPasswordModal').classList.remove('hidden');
+}
+
+function closeResetPasswordModal() {
+    resetUserId = null;
+    document.getElementById('resetPasswordModal').classList.add('hidden');
+}
+
+function generateResetPassword() {
+    const length = 12;
+    const charset = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+    let password = '';
+    
+    // Ensure at least one of each type
+    password += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor(Math.random() * 26)];
+    password += 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)];
+    password += '0123456789'[Math.floor(Math.random() * 10)];
+    password += '!@#$%^&*'[Math.floor(Math.random() * 8)];
+    
+    // Fill remaining characters
+    for (let i = password.length; i < length; i++) {
+        password += charset[Math.floor(Math.random() * charset.length)];
+    }
+    
+    // Shuffle password
+    password = password.split('').sort(() => Math.random() - 0.5).join('');
+    
+    document.getElementById('newPassword').value = password;
+}
+
+async function resetUserPassword(event) {
+    event.preventDefault();
+    
+    const btn = document.getElementById('resetPasswordBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Resetting...';
+
+    try {
+        const token = localStorage.getItem('token');
+        const userId = document.getElementById('resetUserId').value;
+        const newPassword = document.getElementById('newPassword').value;
+
+        // Validate password strength
+        if (!isStrongPassword(newPassword)) {
+            showToast('Password must be at least 8 characters with uppercase, lowercase, number, and special character', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-key"></i> Reset Password';
+            return;
+        }
+
+        const response = await fetch(`${API_URL}/admin/users/${userId}/reset-password`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ newPassword })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Show credentials in a modal
+            const user = users.find(u => u._id === userId);
+            lastCreatedCredentials = {
+                name: user.name,
+                email: user.email,
+                password: newPassword,
+                role: user.role
+            };
+            
+            showToast('Password reset successfully!', 'success');
+            closeResetPasswordModal();
+            showCredentialsModal();
+            loadUsers();
+        } else {
+            showToast(data.message || 'Failed to reset password', 'error');
+        }
+    } catch (error) {
+        console.error('Error resetting password:', error);
+        showToast('Failed to reset password', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-key"></i> Reset Password';
+    }
 }

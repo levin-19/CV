@@ -12,6 +12,11 @@ const examSchema = new mongoose.Schema({
         trim: true,
         maxlength: [100, 'Subject cannot be more than 100 characters']
     },
+    course: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Course',
+        default: null // null for backward compatibility
+    },
     examType: {
         type: String,
         enum: ['midterm', 'final', 'quiz', 'practical', 'viva', 'other'],

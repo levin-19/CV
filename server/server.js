@@ -330,6 +330,8 @@ const examRoutes = require('./src/routes/examRoutes');
 const facultyProfileRoutes = require('./src/routes/facultyProfileRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
 const activityRoutes = require('./src/routes/activityRoutes');
+const courseRoutes = require('./src/routes/courseRoutes');
+const enrollmentRoutes = require('./src/routes/enrollmentRoutes');
 
 // Initialize Express app
 const app = express();
@@ -408,6 +410,8 @@ app.use('/api/exams', examRoutes);
 app.use('/api/faculty', facultyProfileRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/admin/activity', activityRoutes);
+app.use('/api/courses', courseRoutes);
+app.use('/api/enrollments', enrollmentRoutes);
 
 // ============================================
 // ERROR HANDLING

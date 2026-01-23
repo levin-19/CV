@@ -36,6 +36,11 @@ const resourceSchema = new mongoose.Schema({
         type: String,
         trim: true
     },
+    course: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Course',
+        default: null // null for backward compatibility
+    },
     tags: [{
         type: String,
         trim: true

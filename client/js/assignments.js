@@ -4,9 +4,26 @@ const API_URL = 'http://localhost:5000/api';
 // Check authentication
 const token = localStorage.getItem('token');
 const user = JSON.parse(localStorage.getItem('user') || '{}');
+const userRole = localStorage.getItem('role');
 
 if (!token) {
     window.location.href = 'index.html';
+}
+
+// Block admin from accessing academic content
+if (userRole === 'admin') {
+    alert('Admin cannot access academic content. Redirecting to admin dashboard.');
+    window.location.href = 'admin-dashboard.html';
+}
+
+// Set correct dashboard link based on role
+const dashboardLink = document.getElementById('dashboardLink');
+if (dashboardLink) {
+    if (userRole === 'faculty') {
+        dashboardLink.href = 'faculty-dashboard.html';
+    } else {
+        dashboardLink.href = 'student-dashboard.html';
+    }
 }
 
 // Set user name in navbar
@@ -41,12 +58,12 @@ createAssignmentBtn.addEventListener('click', () => {
     currentAssignmentId = null;
     document.getElementById('modal-title').textContent = 'Create Assignment';
     assignmentForm.reset();
-    assignmentModal.classList.add('show');
+    assignmentModal.classList.remove('hidden');
 });
 
 // Close assignment modal
 function closeAssignmentModal() {
-    assignmentModal.classList.remove('show');
+    assignmentModal.classList.add('hidden');
     assignmentForm.reset();
     currentAssignmentId = null;
 }
@@ -56,7 +73,7 @@ closeBtn.addEventListener('click', closeAssignmentModal);
 
 // Close upload modal
 function closeUploadModal() {
-    uploadModal.classList.remove('show');
+    uploadModal.classList.add('hidden');
     uploadForm.reset();
     document.querySelector('.upload-progress').classList.add('hidden');
 }
@@ -222,7 +239,7 @@ window.editAssignment = async (assignmentId) => {
             document.getElementById('assignment-status').value = assignment.status;
             document.getElementById('assignment-tags').value = assignment.tags ? assignment.tags.join(', ') : '';
             
-            assignmentModal.classList.add('show');
+            assignmentModal.classList.remove('hidden');
         }
     } catch (error) {
         console.error('Error fetching assignment:', error);
@@ -281,7 +298,7 @@ window.submitAssignment = async (assignmentId) => {
 // Open upload modal
 window.openUploadModal = (assignmentId) => {
     document.getElementById('upload-assignment-id').value = assignmentId;
-    uploadModal.classList.add('show');
+    uploadModal.classList.remove('hidden');
 };
 
 // Handle file upload

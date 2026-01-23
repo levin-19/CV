@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Faculty - CourseVault</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/faculty-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+
 <body>
     <!-- Navigation -->
     <nav class="navbar">
@@ -13,7 +16,7 @@
             <h1>🎓 CourseVault</h1>
         </div>
         <ul class="nav-menu">
-            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="#" id="dashboardLink">Dashboard</a></li>
             <li><a href="notes.html">Notes</a></li>
             <li><a href="assignments.html">Assignments</a></li>
             <li><a href="resources.html">Resources</a></li>
@@ -107,7 +110,7 @@
             <div class="modal-body">
                 <form id="faculty-form" enctype="multipart/form-data">
                     <input type="hidden" id="faculty-id">
-                    
+
                     <div class="form-row">
                         <div class="form-group">
                             <label for="fullName">Full Name *</label>
@@ -128,7 +131,7 @@
                             </select>
                         </div>
                     </div>
-                    
+
                     <div class="form-row">
                         <div class="form-group">
                             <label for="department">Department *</label>
@@ -139,7 +142,7 @@
                             <input type="email" id="email" name="email" required>
                         </div>
                     </div>
-                    
+
                     <div class="form-row">
                         <div class="form-group">
                             <label for="phone">Phone</label>
@@ -147,39 +150,43 @@
                         </div>
                         <div class="form-group">
                             <label for="officeLocation">Office Location</label>
-                            <input type="text" id="officeLocation" name="officeLocation" placeholder="Building A, Room 101">
+                            <input type="text" id="officeLocation" name="officeLocation"
+                                placeholder="Building A, Room 101">
                         </div>
                     </div>
-                    
+
                     <div class="form-group">
                         <label for="officeHours">Office Hours</label>
                         <input type="text" id="officeHours" name="officeHours" placeholder="Mon-Fri: 9:00 AM - 5:00 PM">
                     </div>
-                    
+
                     <div class="form-group">
                         <label for="coursesTaught">Courses Taught</label>
-                        <input type="text" id="coursesTaught" name="coursesTaught" placeholder="Enter courses separated by commas">
+                        <input type="text" id="coursesTaught" name="coursesTaught"
+                            placeholder="Enter courses separated by commas">
                         <small>e.g., Data Structures, Algorithms, Database Systems</small>
                     </div>
-                    
+
                     <div class="form-group">
                         <label for="bio">Short Bio</label>
-                        <textarea id="bio" name="bio" rows="4" maxlength="1000" placeholder="Brief description about the faculty member..."></textarea>
+                        <textarea id="bio" name="bio" rows="4" maxlength="1000"
+                            placeholder="Brief description about the faculty member..."></textarea>
                     </div>
-                    
+
                     <div class="form-group">
                         <label for="profilePhoto">Profile Photo</label>
-                        <input type="file" id="profilePhoto" name="profilePhoto" accept="image/jpeg,image/png,image/jpg">
+                        <input type="file" id="profilePhoto" name="profilePhoto"
+                            accept="image/jpeg,image/png,image/jpg">
                         <small>Accepted formats: JPG, JPEG, PNG. Max size: 5MB</small>
                     </div>
-                    
+
                     <div class="form-group" id="status-group">
                         <label>
                             <input type="checkbox" id="isActive" name="isActive" checked>
                             Active Status
                         </label>
                     </div>
-                    
+
                     <div class="form-actions">
                         <button type="button" class="btn btn-secondary" onclick="closeFormModal()">Cancel</button>
                         <button type="submit" class="btn btn-primary" id="submit-btn">Add Faculty</button>
@@ -214,4 +221,5 @@
 
     <script src="js/faculty.js"></script>
 </body>
+
 </html>

@@ -4,9 +4,26 @@ const API_URL = 'http://localhost:5000/api';
 // Check authentication
 const token = localStorage.getItem('token');
 const user = JSON.parse(localStorage.getItem('user') || '{}');
+const userRole = localStorage.getItem('role');
 
 if (!token) {
     window.location.href = 'index.html';
+}
+
+// Block admin from accessing academic content
+if (userRole === 'admin') {
+    alert('Admin cannot access academic content. Redirecting to admin dashboard.');
+    window.location.href = 'admin-dashboard.html';
+}
+
+// Set correct dashboard link based on role
+const dashboardLink = document.getElementById('dashboardLink');
+if (dashboardLink) {
+    if (userRole === 'faculty') {
+        dashboardLink.href = 'faculty-dashboard.html';
+    } else {
+        dashboardLink.href = 'student-dashboard.html';
+    }
 }
 
 // Set user name in navbar
@@ -45,12 +62,12 @@ createNoteBtn.addEventListener('click', () => {
     currentNoteId = null;
     document.getElementById('modal-title').textContent = 'Create Note';
     noteForm.reset();
-    noteModal.classList.add('show');
+    noteModal.classList.remove('hidden');
 });
 
 // Close modal
 function closeModal() {
-    noteModal.classList.remove('show');
+    noteModal.classList.add('hidden');
     noteForm.reset();
     currentNoteId = null;
 }
@@ -64,7 +81,7 @@ window.addEventListener('click', (e) => {
 
 // Close upload modal
 function closeUploadModal() {
-    uploadModal.classList.remove('show');
+    uploadModal.classList.add('hidden');
     uploadForm.reset();
     document.querySelector('.upload-progress').classList.add('hidden');
 }
@@ -224,7 +241,7 @@ window.editNote = async (noteId) => {
             document.getElementById('note-tags').value = note.tags ? note.tags.join(', ') : '';
             document.getElementById('note-favorite').checked = note.isFavorite;
             
-            noteModal.classList.add('show');
+            noteModal.classList.remove('hidden');
         }
     } catch (error) {
         console.error('Error fetching note:', error);
@@ -315,7 +332,7 @@ clearFiltersBtn.addEventListener('click', () => {
 // Open upload modal
 window.openUploadModal = (noteId) => {
     document.getElementById('upload-note-id').value = noteId;
-    uploadModal.classList.add('show');
+    uploadModal.classList.remove('hidden');
 };
 
 // Handle file upload

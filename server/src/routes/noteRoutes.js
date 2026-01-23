@@ -20,11 +20,22 @@ const {
 } = require('../controllers/noteController');
 
 // Import middleware
-const { protect } = require('../middleware/authMiddleware');
+const { protect, authorize } = require('../middleware/authMiddleware');
 const { uploadSingle } = require('../middleware/uploadMiddleware');
 
 // All routes below require authentication
 router.use(protect);
+
+// Block admin from accessing notes (admin doesn't create academic content)
+router.use((req, res, next) => {
+    if (req.user.role === 'admin') {
+        return res.status(403).json({
+            success: false,
+            message: 'Admins cannot access academic content. Notes are managed by faculty.'
+        });
+    }
+    next();
+});
 
 // ============================================
 // NOTE ROUTES

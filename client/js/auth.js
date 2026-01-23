@@ -48,13 +48,23 @@ loginForm.addEventListener('submit', async (e) => {
             // Save token and user info
             localStorage.setItem('token', data.data.token);
             localStorage.setItem('user', JSON.stringify(data.data.user));
+            localStorage.setItem('role', data.data.user.role);
+            localStorage.setItem('userName', data.data.user.name);
+            localStorage.setItem('userEmail', data.data.user.email);
             
             // Show success message
             showAlert(loginAlert, 'Login successful! Redirecting...', 'success');
             
-            // Redirect to dashboard
+            // Role-based redirect
             setTimeout(() => {
-                window.location.href = 'dashboard.html';
+                const userRole = data.data.user.role;
+                if (userRole === 'admin') {
+                    window.location.href = 'admin-dashboard.html';
+                } else if (userRole === 'faculty') {
+                    window.location.href = 'faculty-dashboard.html';
+                } else {
+                    window.location.href = 'student-dashboard.html';
+                }
             }, 1000);
         } else {
             showAlert(loginAlert, data.message || 'Login failed', 'error');
@@ -124,5 +134,17 @@ function clearAlerts() {
 
 // Check if already logged in
 if (localStorage.getItem('token')) {
-    window.location.href = 'dashboard.html';
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const userRole = user.role;
+    
+    if (userRole === 'admin') {
+        window.location.href = 'admin-dashboard.html';
+    } else if (userRole === 'faculty') {
+        window.location.href = 'faculty-dashboard.html';
+    } else if (userRole === 'student') {
+        window.location.href = 'student-dashboard.html';
+    } else {
+        // If role is undefined or invalid, redirect to student dashboard as default
+        window.location.href = 'student-dashboard.html';
+    }
 }

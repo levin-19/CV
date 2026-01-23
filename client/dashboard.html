@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - CourseVault</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/student-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+
 <body>
     <!-- Navigation -->
     <nav class="navbar">
@@ -14,10 +17,10 @@
         </div>
         <ul class="nav-menu">
             <li><a href="dashboard.html" class="active">Dashboard</a></li>
-            <li><a href="notes.html">Notes</a></li>
-            <li><a href="assignments.html">Assignments</a></li>
-            <li><a href="resources.html">Resources</a></li>
-            <li><a href="exams.html">Exams</a></li>
+            <li id="notesLink"><a href="notes.html">Notes</a></li>
+            <li id="assignmentsLink"><a href="assignments.html">Assignments</a></li>
+            <li id="resourcesLink"><a href="resources.html">Resources</a></li>
+            <li id="examsLink"><a href="exams.html">Exams</a></li>
             <li><a href="faculty.html">Faculty</a></li>
             <li id="adminLink" style="display: none;"><a href="admin-faculty.html">Admin</a></li>
             <li id="facultyDashLink" style="display: none;"><a href="faculty-dashboard.html">My Profile</a></li>
@@ -31,106 +34,15 @@
     <!-- Main Content -->
     <main class="main-content">
         <div class="container">
-            <h2>Welcome to Your Dashboard</h2>
-            <p class="subtitle">Here's an overview of your academic activities</p>
+            <h2 id="dashboard-title">Welcome to Your Dashboard</h2>
+            <p class="subtitle" id="dashboard-subtitle">Loading...</p>
 
-            <!-- Stats Cards -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon">📝</div>
-                    <div class="stat-info">
-                        <h3 id="notes-count">0</h3>
-                        <p>Total Notes</p>
-                    </div>
-                </div>
-                
-                <div class="stat-card">
-                    <div class="stat-icon">📚</div>
-                    <div class="stat-info">
-                        <h3 id="assignments-count">0</h3>
-                        <p>Assignments</p>
-                    </div>
-                </div>
-                
-                <div class="stat-card">
-                    <div class="stat-icon">🔗</div>
-                    <div class="stat-info">
-                        <h3 id="resources-count">0</h3>
-                        <p>Resources</p>
-                    </div>
-                </div>
-                
-                <div class="stat-card">
-                    <div class="stat-icon">📅</div>
-                    <div class="stat-info">
-                        <h3 id="exams-count">0</h3>
-                        <p>Upcoming Exams</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Quick Actions -->
-            <div class="section">
-                <h3>Quick Actions</h3>
-                <div class="quick-actions">
-                    <a href="notes.html" class="action-card">
-                        <div class="action-icon">📝</div>
-                        <div class="action-text">
-                            <h4>Create Note</h4>
-                            <p>Add study notes</p>
-                        </div>
-                    </a>
-                    
-                    <a href="assignments.html" class="action-card">
-                        <div class="action-icon">📚</div>
-                        <div class="action-text">
-                            <h4>New Assignment</h4>
-                            <p>Track assignments</p>
-                        </div>
-                    </a>
-                    
-                    <a href="resources.html" class="action-card">
-                        <div class="action-icon">🔗</div>
-                        <div class="action-text">
-                            <h4>Add Resource</h4>
-                            <p>Save learning materials</p>
-                        </div>
-                    </a>
-                    
-                    <a href="exams.html" class="action-card">
-                        <div class="action-icon">📅</div>
-                        <div class="action-text">
-                            <h4>Schedule Exam</h4>
-                            <p>Add exam date</p>
-                        </div>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Recent Activity -->
-            <div class="section">
-                <h3>Recent Notes</h3>
-                <div id="recent-notes" class="items-list">
-                    <p class="loading">Loading recent notes...</p>
-                </div>
-            </div>
-
-            <div class="section">
-                <h3>Pending Assignments</h3>
-                <div id="pending-assignments" class="items-list">
-                    <p class="loading">Loading assignments...</p>
-                </div>
-            </div>
-
-            <div class="section">
-                <h3>Upcoming Exams</h3>
-                <div id="upcoming-exams" class="items-list">
-                    <p class="loading">Loading exams...</p>
-                </div>
-            </div>
+            <!-- Dashboard Content (Dynamic based on role) -->
+            <div id="dashboard-content"></div>
         </div>
     </main>
 
     <script src="js/dashboard.js"></script>
 </body>
+
 </html>

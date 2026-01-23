@@ -23,6 +23,17 @@ const { uploadSingle } = require('../middleware/uploadMiddleware');
 // All routes below require authentication
 router.use(protect);
 
+// Block admin from accessing resources (admin doesn't create academic content)
+router.use((req, res, next) => {
+    if (req.user.role === 'admin') {
+        return res.status(403).json({
+            success: false,
+            message: 'Admins cannot access academic content. Resources are managed by faculty.'
+        });
+    }
+    next();
+});
+
 // ============================================
 // RESOURCE ROUTES
 // ============================================

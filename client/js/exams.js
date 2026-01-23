@@ -4,9 +4,26 @@ const API_URL = 'http://localhost:5000/api';
 // Check authentication
 const token = localStorage.getItem('token');
 const user = JSON.parse(localStorage.getItem('user') || '{}');
+const userRole = localStorage.getItem('role');
 
 if (!token) {
     window.location.href = 'index.html';
+}
+
+// Block admin from accessing academic content
+if (userRole === 'admin') {
+    alert('Admin cannot access academic content. Redirecting to admin dashboard.');
+    window.location.href = 'admin-dashboard.html';
+}
+
+// Set correct dashboard link based on role
+const dashboardLink = document.getElementById('dashboardLink');
+if (dashboardLink) {
+    if (userRole === 'faculty') {
+        dashboardLink.href = 'faculty-dashboard.html';
+    } else {
+        dashboardLink.href = 'student-dashboard.html';
+    }
 }
 
 // Set user name in navbar
@@ -30,17 +47,26 @@ const examsList = document.getElementById('exams-list');
 
 let currentExamId = null;
 
+// Hide create button for students
+if (userRole === 'student') {
+    if (createExamBtn) createExamBtn.style.display = 'none';
+}
+
 // Open modal for creating exam
 createExamBtn.addEventListener('click', () => {
+    if (userRole === 'student') {
+        showAlert('Students cannot create exams', 'error');
+        return;
+    }
     currentExamId = null;
     document.getElementById('modal-title').textContent = 'Add Exam';
     examForm.reset();
-    examModal.classList.add('show');
+    examModal.classList.remove('hidden');
 });
 
 // Close modal
 function closeModal() {
-    examModal.classList.remove('show');
+    examModal.classList.add('hidden');
     examForm.reset();
     currentExamId = null;
 }
@@ -71,17 +97,31 @@ async function fetchExams() {
     }
 }
 
-// Display exams
+// Display exams grouped by subject/course
 function displayExams(exams) {
     if (!exams || exams.length === 0) {
         examsList.innerHTML = '<p class="loading">No exams scheduled. Add your first exam!</p>';
         return;
     }
     
-    // Sort exams by date
-    exams.sort((a, b) => new Date(a.date) - new Date(b.date));
+    // Group exams by subject
+    const examsBySubject = {};
+    exams.forEach(exam => {
+        if (!examsBySubject[exam.subject]) {
+            examsBySubject[exam.subject] = [];
+        }
+        examsBySubject[exam.subject].push(exam);
+    });
     
-    examsList.innerHTML = exams.map(exam => {
+    // Sort exams within each subject by date
+    Object.keys(examsBySubject).forEach(subject => {
+        examsBySubject[subject].sort((a, b) => new Date(a.date) - new Date(b.date));
+    });
+    
+    // Display grouped exams
+    examsList.innerHTML = Object.keys(examsBySubject).sort().map(subject => {
+        const subjectExams = examsBySubject[subject];
+        const examsHtml = subjectExams.map(exam => {
         const examDate = new Date(exam.date);
         const today = new Date();
         today.setHours(0, 0, 0, 0);
@@ -128,9 +168,21 @@ function displayExams(exams) {
                         <strong>Instructions:</strong> ${exam.instructions}
                     </p>
                 ` : ''}
+                ${userRole === 'faculty' ? `
                 <div class="exam-actions">
                     <button class="btn btn-primary" onclick="editExam('${exam._id}')">Edit</button>
                     <button class="btn btn-danger" onclick="deleteExam('${exam._id}')">Delete</button>
+                </div>
+                ` : ''}
+            </div>
+            `;
+        }).join('');
+        
+        return `
+            <div class="course-section" style="margin-bottom: 2rem;">
+                <h2 class="course-title" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">📚 ${subject}</h2>
+                <div class="course-exams">
+                    ${examsHtml}
                 </div>
             </div>
         `;
@@ -184,6 +236,11 @@ examForm.addEventListener('submit', async (e) => {
 
 // Edit exam
 window.editExam = async (examId) => {
+    if (userRole === 'student') {
+        showAlert('Students cannot edit exams', 'error');
+        return;
+    }
+    
     try {
         const response = await fetch(`${API_URL}/exams/${examId}`, {
             headers: { 'Authorization': `Bearer ${token}` }
@@ -205,7 +262,7 @@ window.editExam = async (examId) => {
             document.getElementById('exam-syllabus').value = exam.syllabus || '';
             document.getElementById('exam-instructions').value = exam.instructions || '';
             
-            examModal.classList.add('show');
+            examModal.classList.remove('hidden');
         }
     } catch (error) {
         console.error('Error fetching exam:', error);
@@ -215,6 +272,11 @@ window.editExam = async (examId) => {
 
 // Delete exam
 window.deleteExam = async (examId) => {
+    if (userRole === 'student') {
+        showAlert('Students cannot delete exams', 'error');
+        return;
+    }
+    
     if (!confirm('Are you sure you want to delete this exam?')) return;
     
     try {

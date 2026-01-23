@@ -27,6 +27,7 @@ const {
     assignRole,
     toggleUserStatus,
     deleteUser,
+    resetUserPassword,
     getMyProfile,
     updateMyProfile,
     uploadProfileImage,
@@ -82,6 +83,11 @@ router.patch('/users/:id/status', toggleUserStatus);
 // @desc    Delete user (cannot delete self or other admins)
 // @access  Private/Admin
 router.delete('/users/:id', deleteUser);
+
+// @route   POST /api/admin/users/:id/reset-password
+// @desc    Reset user password (Admin only)
+// @access  Private/Admin
+router.post('/users/:id/reset-password', resetUserPassword);
 
 // ============================================
 // ADMIN PROFILE ROUTES

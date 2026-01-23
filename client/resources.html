@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resources - CourseVault</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/student-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+
 <body>
     <!-- Navigation -->
     <nav class="navbar">
@@ -13,7 +16,7 @@
             <h1>🎓 CourseVault</h1>
         </div>
         <ul class="nav-menu">
-            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="#" id="dashboardLink">Dashboard</a></li>
             <li><a href="notes.html">Notes</a></li>
             <li><a href="assignments.html">Assignments</a></li>
             <li><a href="resources.html" class="active">Resources</a></li>
@@ -63,21 +66,21 @@
     </main>
 
     <!-- Create/Edit Modal -->
-    <div id="resource-modal" class="modal">
+    <div id="resource-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="modal-title">Add Resource</h3>
                 <span class="close">&times;</span>
             </div>
-            
+
             <form id="resource-form">
                 <input type="hidden" id="resource-id">
-                
+
                 <div class="form-group">
                     <label for="resource-title">Title *</label>
                     <input type="text" id="resource-title" required>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="resource-type">Type *</label>
                     <select id="resource-type" required>
@@ -89,27 +92,27 @@
                         <option value="other">Other</option>
                     </select>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="resource-category">Category *</label>
                     <input type="text" id="resource-category" placeholder="e.g., Programming, Math, Science" required>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="resource-url">URL *</label>
                     <input type="url" id="resource-url" placeholder="https://..." required>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="resource-description">Description</label>
                     <textarea id="resource-description" rows="4"></textarea>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="resource-tags">Tags (comma-separated)</label>
                     <input type="text" id="resource-tags" placeholder="tutorial, beginner, python">
                 </div>
-                
+
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
                     <button type="submit" class="btn btn-primary">Save Resource</button>
@@ -119,29 +122,30 @@
     </div>
 
     <!-- Upload Modal -->
-    <div id="upload-modal" class="modal">
+    <div id="upload-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Upload File</h3>
                 <span class="close" id="upload-close">&times;</span>
             </div>
-            
+
             <form id="upload-form">
                 <input type="hidden" id="upload-resource-id">
-                
+
                 <div class="form-group">
                     <label for="file-input">Select File</label>
-                    <input type="file" id="file-input" name="file" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.zip,.rar" required>
+                    <input type="file" id="file-input" name="file"
+                        accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.zip,.rar" required>
                     <small>Max size: 10MB. Allowed: PDF, DOC, DOCX, TXT, Images, ZIP, RAR</small>
                 </div>
-                
+
                 <div class="upload-progress hidden">
                     <div class="progress-bar">
                         <div class="progress-fill" id="progress-fill"></div>
                     </div>
                     <p id="progress-text">0%</p>
                 </div>
-                
+
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" id="upload-cancel-btn">Cancel</button>
                     <button type="submit" class="btn btn-primary">Upload</button>
@@ -152,4 +156,5 @@
 
     <script src="js/resources.js"></script>
 </body>
+
 </html>

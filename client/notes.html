@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Notes - CourseVault</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/student-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+
 <body>
     <!-- Navigation -->
     <nav class="navbar">
@@ -13,7 +16,7 @@
             <h1>🎓 CourseVault</h1>
         </div>
         <ul class="nav-menu">
-            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="#" id="dashboardLink">Dashboard</a></li>
             <li><a href="notes.html" class="active">Notes</a></li>
             <li><a href="assignments.html">Assignments</a></li>
             <li><a href="resources.html">Resources</a></li>
@@ -43,7 +46,7 @@
                     <input type="text" id="search-input" placeholder="Search notes...">
                     <button id="search-btn" class="btn">Search</button>
                 </div>
-                
+
                 <div class="filter-group">
                     <select id="category-filter">
                         <option value="">All Categories</option>
@@ -52,7 +55,7 @@
                         <option value="study-guide">Study Guide</option>
                         <option value="other">Other</option>
                     </select>
-                    
+
                     <button id="favorites-btn" class="btn">⭐ Favorites</button>
                     <button id="clear-filters-btn" class="btn btn-secondary">Clear</button>
                 </div>
@@ -69,26 +72,26 @@
     </main>
 
     <!-- Create/Edit Modal -->
-    <div id="note-modal" class="modal">
+    <div id="note-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="modal-title">Create Note</h3>
                 <span class="close">&times;</span>
             </div>
-            
+
             <form id="note-form">
                 <input type="hidden" id="note-id">
-                
+
                 <div class="form-group">
                     <label for="note-title">Title *</label>
                     <input type="text" id="note-title" required>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="note-content">Content *</label>
                     <textarea id="note-content" rows="10" required></textarea>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="note-category">Category</label>
                     <select id="note-category">
@@ -98,19 +101,19 @@
                         <option value="other">Other</option>
                     </select>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="note-tags">Tags (comma-separated)</label>
                     <input type="text" id="note-tags" placeholder="math, calculus, chapter1">
                 </div>
-                
+
                 <div class="form-group checkbox-group">
                     <label>
                         <input type="checkbox" id="note-favorite">
                         Mark as Favorite
                     </label>
                 </div>
-                
+
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
                     <button type="submit" class="btn btn-primary">Save Note</button>
@@ -120,29 +123,30 @@
     </div>
 
     <!-- Upload Modal -->
-    <div id="upload-modal" class="modal">
+    <div id="upload-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Upload File</h3>
                 <span class="close" id="upload-close">&times;</span>
             </div>
-            
+
             <form id="upload-form">
                 <input type="hidden" id="upload-note-id">
-                
+
                 <div class="form-group">
                     <label for="file-input">Select File</label>
-                    <input type="file" id="file-input" name="file" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.zip,.rar" required>
+                    <input type="file" id="file-input" name="file"
+                        accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.zip,.rar" required>
                     <small>Max size: 10MB. Allowed: PDF, DOC, DOCX, TXT, Images, ZIP, RAR</small>
                 </div>
-                
+
                 <div class="upload-progress hidden">
                     <div class="progress-bar">
                         <div class="progress-fill" id="progress-fill"></div>
                     </div>
                     <p id="progress-text">0%</p>
                 </div>
-                
+
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" id="upload-cancel-btn">Cancel</button>
                     <button type="submit" class="btn btn-primary">Upload</button>
@@ -153,4 +157,5 @@
 
     <script src="js/notes.js"></script>
 </body>
+
 </html>

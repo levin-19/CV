@@ -26,6 +26,19 @@ document.addEventListener('DOMContentLoaded', () => {
     checkAuth();
     loadFaculty();
     setupEventListeners();
+    
+    // Set correct dashboard link based on role
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const dashboardLink = document.getElementById('dashboardLink');
+    if (dashboardLink) {
+        if (user.role === 'admin') {
+            dashboardLink.href = 'admin-dashboard.html';
+        } else if (user.role === 'faculty') {
+            dashboardLink.href = 'faculty-dashboard.html';
+        } else {
+            dashboardLink.href = 'student-dashboard.html';
+        }
+    }
 });
 
 /**

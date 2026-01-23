@@ -26,6 +26,11 @@ const noteSchema = new mongoose.Schema({
         trim: true,
         maxlength: [50, 'Subject cannot be more than 50 characters']
     },
+    course: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Course',
+        default: null // null for backward compatibility
+    },
     tags: [{
         type: String,
         trim: true

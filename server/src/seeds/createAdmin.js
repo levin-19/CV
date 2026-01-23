@@ -31,7 +31,7 @@ const { hashPassword } = require('../utils/passwordHelper');
 const ADMIN_CONFIG = {
     name: 'System Administrator',
     email: 'admin@coursevault.edu',
-    password: 'Admin@2026Secure!', // Must be changed after first login
+    password: '123456', // Must be changed after first login
     role: 'admin'
 };
 

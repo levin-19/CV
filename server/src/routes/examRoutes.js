@@ -21,6 +21,17 @@ const { protect, authorize } = require('../middleware/authMiddleware');
 // All routes below require authentication
 router.use(protect);
 
+// Block admin from accessing exams (admin doesn't create academic content)
+router.use((req, res, next) => {
+    if (req.user.role === 'admin') {
+        return res.status(403).json({
+            success: false,
+            message: 'Admins cannot access academic content. Exams are managed by faculty.'
+        });
+    }
+    next();
+});
+
 // ============================================
 // EXAM ROUTES
 // ============================================

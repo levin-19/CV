@@ -4,9 +4,26 @@ const API_URL = 'http://localhost:5000/api';
 // Check authentication
 const token = localStorage.getItem('token');
 const user = JSON.parse(localStorage.getItem('user') || '{}');
+const userRole = localStorage.getItem('role');
 
 if (!token) {
     window.location.href = 'index.html';
+}
+
+// Block admin from accessing academic content
+if (userRole === 'admin') {
+    alert('Admin cannot access academic content. Redirecting to admin dashboard.');
+    window.location.href = 'admin-dashboard.html';
+}
+
+// Set correct dashboard link based on role
+const dashboardLink = document.getElementById('dashboardLink');
+if (dashboardLink) {
+    if (userRole === 'faculty') {
+        dashboardLink.href = 'faculty-dashboard.html';
+    } else {
+        dashboardLink.href = 'student-dashboard.html';
+    }
 }
 
 // Set user name in navbar
@@ -40,12 +57,12 @@ createResourceBtn.addEventListener('click', () => {
     currentResourceId = null;
     document.getElementById('modal-title').textContent = 'Add Resource';
     resourceForm.reset();
-    resourceModal.classList.add('show');
+    resourceModal.classList.remove('hidden');
 });
 
 // Close modal
 function closeModal() {
-    resourceModal.classList.remove('show');
+    resourceModal.classList.add('hidden');
     resourceForm.reset();
     currentResourceId = null;
 }
@@ -59,7 +76,7 @@ window.addEventListener('click', (e) => {
 
 // Close upload modal
 function closeUploadModal() {
-    uploadModal.classList.remove('show');
+    uploadModal.classList.add('hidden');
     uploadForm.reset();
     document.querySelector('.upload-progress').classList.add('hidden');
 }
@@ -207,7 +224,7 @@ window.editResource = async (resourceId) => {
             document.getElementById('resource-description').value = resource.description || '';
             document.getElementById('resource-tags').value = resource.tags ? resource.tags.join(', ') : '';
             
-            resourceModal.classList.add('show');
+            resourceModal.classList.remove('hidden');
         }
     } catch (error) {
         console.error('Error fetching resource:', error);
@@ -242,7 +259,7 @@ window.deleteResource = async (resourceId) => {
 // Open upload modal
 window.openUploadModal = (resourceId) => {
     document.getElementById('upload-resource-id').value = resourceId;
-    uploadModal.classList.add('show');
+    uploadModal.classList.remove('hidden');
 };
 
 // Handle file upload

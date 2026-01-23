@@ -545,6 +545,78 @@ const getSystemStats = async (req, res, next) => {
     }
 };
 
+/**
+ * @desc    Reset user password (Admin only)
+ * @route   POST /api/admin/users/:id/reset-password
+ * @access  Private/Admin
+ */
+const resetUserPassword = async (req, res, next) => {
+    try {
+        const { newPassword } = req.body;
+        const userId = req.params.id;
+
+        // Validate password
+        if (!newPassword || newPassword.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: 'Password must be at least 8 characters long'
+            });
+        }
+
+        // Prevent admin from resetting own password through this endpoint
+        if (userId === req.user.id) {
+            return res.status(403).json({
+                success: false,
+                message: 'Use profile settings to change your own password'
+            });
+        }
+
+        const user = await User.findById(userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        // Prevent resetting other admin passwords
+        if (user.role === 'admin') {
+            return res.status(403).json({
+                success: false,
+                message: 'Cannot reset another admin\'s password'
+            });
+        }
+
+        // Hash and update password
+        user.password = await hashPassword(newPassword);
+        user.mustChangePassword = true; // Force user to change password on next login
+        await user.save();
+
+        // Log activity
+        await logAdmin.action(
+            req.user.id,
+            'PASSWORD_RESET',
+            `Reset password for user: ${user.email}`,
+            req
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Password reset successfully. User must change password on next login.',
+            data: {
+                userId: user._id,
+                email: user.email,
+                mustChangePassword: user.mustChangePassword,
+                newPassword: newPassword // Return for admin to share with user
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     // User Management
     createUser,
@@ -554,6 +626,7 @@ module.exports = {
     assignRole,
     toggleUserStatus,
     deleteUser,
+    resetUserPassword,
     
     // Profile Management
     getMyProfile,

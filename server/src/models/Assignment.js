@@ -22,6 +22,11 @@ const assignmentSchema = new mongoose.Schema({
         trim: true,
         maxlength: [50, 'Subject cannot be more than 50 characters']
     },
+    course: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Course',
+        default: null // null for backward compatibility
+    },
     dueDate: {
         type: Date,
         required: [true, 'Please provide a due date']

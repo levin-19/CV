@@ -892,6 +892,29 @@ form h2 {
     font-size: 0.875rem;
 }
 
+/* Course Sections for Exams */
+.course-section {
+    margin-bottom: 2rem;
+}
+
+.course-title {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1rem 1.5rem;
+    border-radius: var(--radius-lg);
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.course-exams {
+    display: grid;
+    gap: 1rem;
+}
+
 /* ===== Modal ===== */
 .modal {
     display: none;
@@ -2375,3 +2398,80 @@ form h2 {
     }
 }
 
+/* ============================================
+   ACTIVITY LOGS STYLES
+   ============================================ */
+.action-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.action-success {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.action-danger {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.action-warning {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.action-info {
+    background: #dbeafe;
+    color: #3b82f6;
+}
+
+.action-primary {
+    background: #eef2ff;
+    color: #4f46e5;
+}
+
+.action-default {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.description-cell {
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding: 1rem;
+}
+
+.pagination button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#pageInfo {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+code {
+    background: #f3f4f6;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.875rem;
+    color: #4b5563;
+}

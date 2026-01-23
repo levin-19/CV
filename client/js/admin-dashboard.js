@@ -127,10 +127,6 @@ function displayProfile(profile) {
                     <span>${profile.bio}</span>
                 </div>
                 ` : ''}
-                <div class="detail-item">
-                    <label><i class="fas fa-clock"></i> Last Login</label>
-                    <span>${profile.lastLogin ? new Date(profile.lastLogin).toLocaleString() : 'Never'}</span>
-                </div>
             </div>
         </div>
     `;
@@ -254,6 +250,15 @@ async function uploadImage(event) {
 // ============================================
 // UTILITY FUNCTIONS
 // ============================================
+
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('role');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userEmail');
+    window.location.href = 'index.html';
+}
 
 function showToast(message, type = 'info') {
     const toast = document.getElementById('toast');
