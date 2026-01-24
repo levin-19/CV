@@ -1,5 +1,4 @@
 // Admin Activity Logs JavaScript
-const API_URL = 'http://localhost:5000/api';
 
 // State
 let activities = [];
@@ -9,17 +8,9 @@ const limit = 20;
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
-    if (!checkAuth()) return;
+    if (!checkAuth('admin')) return;
     
     const user = getCurrentUser();
-    if (user.role !== 'admin') {
-        showToast('Access denied. Admin only.', 'error');
-        setTimeout(() => {
-            window.location.href = 'dashboard.html';
-        }, 2000);
-        return;
-    }
-
     document.getElementById('userName').textContent = user.name || 'Admin';
     loadActivityLogs();
     loadActivityStats();
@@ -29,7 +20,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // Load Activity Logs
 async function loadActivityLogs() {
     try {
-        const token = localStorage.getItem('token');
         const roleFilter = document.getElementById('roleFilter').value;
         const actionFilter = document.getElementById('actionFilter').value;
         const dateFilter = document.getElementById('dateFilter').value;
@@ -41,7 +31,7 @@ async function loadActivityLogs() {
 
         const response = await fetch(url, {
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${getAuthToken()}`
             }
         });
 
@@ -64,11 +54,9 @@ async function loadActivityLogs() {
 // Load Activity Statistics
 async function loadActivityStats() {
     try {
-        const token = localStorage.getItem('token');
-
         const response = await fetch(`${API_URL}/admin/activity/stats`, {
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${getAuthToken()}`
             }
         });
 
@@ -108,21 +96,21 @@ function renderActivities(activitiesToRender) {
         
         return `
             <tr>
-                <td>${formatDateTime(activity.timestamp)}</td>
+                <td>${escapeHtml(formatDateTime(activity.timestamp))}</td>
                 <td>
                     <div class="user-info">
-                        <div class="user-avatar">${activity.userId?.name?.charAt(0).toUpperCase() || '?'}</div>
-                        <span>${activity.userId?.name || 'Unknown User'}</span>
+                        <div class="user-avatar">${escapeHtml(activity.userId?.name?.charAt(0).toUpperCase() || '?')}</div>
+                        <span>${escapeHtml(activity.userId?.name || 'Unknown User')}</span>
                     </div>
                 </td>
-                <td><span class="badge badge-${activity.role || 'student'}">${capitalize(activity.role || 'N/A')}</span></td>
+                <td><span class="badge badge-${escapeHtml(activity.role || 'student')}">${capitalize(activity.role || 'N/A')}</span></td>
                 <td>
                     <span class="action-badge ${actionClass}">
-                        <i class="${actionIcon}"></i> ${formatAction(activity.action)}
+                        <i class="${actionIcon}"></i> ${escapeHtml(formatAction(activity.action))}
                     </span>
                 </td>
-                <td class="description-cell">${activity.description || '-'}</td>
-                <td><code>${activity.ipAddress || '-'}</code></td>
+                <td class="description-cell">${escapeHtml(activity.description || '-')}</td>
+                <td><code>${escapeHtml(activity.ipAddress || '-')}</code></td>
             </tr>
         `;
     }).join('');
@@ -219,65 +207,4 @@ function refreshLogs() {
     loadActivityLogs();
     loadActivityStats();
     showToast('Activity logs refreshed', 'success');
-}
-
-// Utility Functions
-function capitalize(str) {
-    if (!str) return '';
-    return str.charAt(0).toUpperCase() + str.slice(1);
-}
-
-function formatDateTime(dateString) {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diff = now - date;
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-
-    if (minutes < 1) return 'Just now';
-    if (minutes < 60) return `${minutes}m ago`;
-    if (hours < 24) return `${hours}h ago`;
-    if (days < 7) return `${days}d ago`;
-
-    return date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
-        hour: '2-digit',
-        minute: '2-digit'
-    });
-}
-
-// Toast notification
-function showToast(message, type = 'info') {
-    const toast = document.getElementById('toast');
-    toast.textContent = message;
-    toast.className = `toast toast-${type} show`;
-
-    setTimeout(() => {
-        toast.classList.remove('show');
-    }, 3000);
-}
-
-// Auth check
-function checkAuth() {
-    const token = localStorage.getItem('token');
-    const userRole = localStorage.getItem('role');
-
-    if (!token || userRole !== 'admin') {
-        window.location.href = 'index.html';
-        return false;
-    }
-    return true;
-}
-
-function getCurrentUser() {
-    const userStr = localStorage.getItem('user');
-    return userStr ? JSON.parse(userStr) : {};
-}
-
-function logout() {
-    localStorage.clear();
-    window.location.href = 'index.html';
 }

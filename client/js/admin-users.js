@@ -1,5 +1,4 @@
 // Admin Users Management JavaScript
-const API_URL = 'http://localhost:5000/api';
 
 // State
 let users = [];
@@ -9,7 +8,7 @@ let resetUserId = null;
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
-    if (!checkAuth()) return;
+    if (!checkAuth('admin')) return;
     loadUsers();
     setupSearchListener();
 });
@@ -17,7 +16,6 @@ document.addEventListener('DOMContentLoaded', () => {
 // Load all users
 async function loadUsers() {
     try {
-        const token = localStorage.getItem('token');
         const roleFilter = document.getElementById('roleFilter').value;
         const statusFilter = document.getElementById('statusFilter').value;
 
@@ -27,7 +25,7 @@ async function loadUsers() {
 
         const response = await fetch(url, {
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${getAuthToken()}`
             }
         });
 
@@ -65,12 +63,12 @@ function renderUsers(usersToRender) {
         <tr>
             <td>
                 <div class="user-info">
-                    <div class="user-avatar">${user.name.charAt(0).toUpperCase()}</div>
-                    <span>${user.name}</span>
+                    <div class="user-avatar">${escapeHtml(user.name.charAt(0).toUpperCase())}</div>
+                    <span>${escapeHtml(user.name)}</span>
                 </div>
             </td>
-            <td>${user.email}</td>
-            <td><span class="badge badge-${user.role}">${capitalize(user.role)}</span></td>
+            <td>${escapeHtml(user.email)}</td>
+            <td><span class="badge badge-${escapeHtml(user.role)}">${capitalize(user.role)}</span></td>
             <td>
                 <label class="toggle-switch">
                     <input type="checkbox" ${user.isActive ? 'checked' : ''} 
@@ -79,22 +77,22 @@ function renderUsers(usersToRender) {
                     <span class="toggle-slider"></span>
                 </label>
             </td>
-            <td>${user.createdBy?.name || 'System'}</td>
-            <td>${formatDate(user.createdAt)}</td>
+            <td>${escapeHtml(user.createdBy?.name || 'System')}</td>
+            <td>${escapeHtml(formatDate(user.createdAt))}</td>
             <td>
                 <div class="action-buttons">
                     ${user.role !== 'admin' ? `
-                        <select class="role-select" onchange="changeUserRole('${user._id}', this.value)" data-current="${user.role}">
+                        <select class="role-select" onchange="changeUserRole('${escapeHtml(user._id)}', this.value)" data-current="${escapeHtml(user.role)}">
                             <option value="student" ${user.role === 'student' ? 'selected' : ''}>Student</option>
                             <option value="faculty" ${user.role === 'faculty' ? 'selected' : ''}>Faculty</option>
                         </select>
-                        <button class="btn-icon" onclick="openResetPasswordModal('${user._id}', '${user.name}', '${user.email}')" title="Reset Password">
+                        <button class="btn-icon" onclick="openResetPasswordModal('${escapeHtml(user._id)}', '${escapeHtml(user.name)}', '${escapeHtml(user.email)}')" title="Reset Password">
                             <i class="fas fa-key"></i>
                         </button>
-                        <button class="btn-icon" onclick="openEditModal('${user._id}')" title="Edit">
+                        <button class="btn-icon" onclick="openEditModal('${escapeHtml(user._id)}')" title="Edit">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button class="btn-icon btn-danger" onclick="openDeleteModal('${user._id}', '${user.name}')" title="Delete">
+                        <button class="btn-icon btn-danger" onclick="openDeleteModal('${escapeHtml(user._id)}', '${escapeHtml(user.name)}')" title="Delete">
                             <i class="fas fa-trash"></i>
                         </button>
                     ` : `
@@ -167,7 +165,6 @@ async function createUser(event) {
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating...';
 
     try {
-        const token = localStorage.getItem('token');
         const userData = {
             name: document.getElementById('name').value.trim(),
             email: document.getElementById('email').value.trim().toLowerCase(),
@@ -203,7 +200,7 @@ async function createUser(event) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${getAuthToken()}`
             },
             body: JSON.stringify(userData)
         });
@@ -253,7 +250,6 @@ async function updateUser(event) {
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
 
     try {
-        const token = localStorage.getItem('token');
         const userId = document.getElementById('editUserId').value;
         const password = document.getElementById('editPassword').value;
         
@@ -275,7 +271,7 @@ async function updateUser(event) {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${getAuthToken()}`
             },
             body: JSON.stringify(userData)
         });
@@ -306,13 +302,11 @@ async function changeUserRole(userId, newRole) {
     if (newRole === oldRole) return;
 
     try {
-        const token = localStorage.getItem('token');
-
         const response = await fetch(`${API_URL}/admin/users/${userId}/role`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${getAuthToken()}`
             },
             body: JSON.stringify({ role: newRole })
         });
@@ -337,13 +331,11 @@ async function changeUserRole(userId, newRole) {
 // Toggle user status
 async function toggleUserStatus(userId, isActive) {
     try {
-        const token = localStorage.getItem('token');
-
         const response = await fetch(`${API_URL}/admin/users/${userId}/status`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${getAuthToken()}`
             },
             body: JSON.stringify({ isActive })
         });
@@ -380,12 +372,10 @@ async function confirmDelete() {
     if (!deleteUserId) return;
 
     try {
-        const token = localStorage.getItem('token');
-
         const response = await fetch(`${API_URL}/admin/users/${deleteUserId}`, {
             method: 'DELETE',
             headers: {
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${getAuthToken()}`
             }
         });
 
@@ -405,66 +395,19 @@ async function confirmDelete() {
 }
 
 // Validation functions
-function isValidEmail(email) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-}
-
 function isStrongPassword(password) {
     // At least 8 characters, one uppercase, one lowercase, one number, one special character
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/;
     return passwordRegex.test(password);
 }
 
-// Utility functions
-function capitalize(str) {
-    return str.charAt(0).toUpperCase() + str.slice(1);
-}
-
-function formatDate(dateString) {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-    });
-}
-
-// Toast notification
-function showToast(message, type = 'info') {
-    const toast = document.getElementById('toast');
-    toast.textContent = message;
-    toast.className = `toast toast-${type} show`;
-
-    setTimeout(() => {
-        toast.classList.remove('show');
-    }, 3000);
-}
-
-// Auth check
-function checkAuth() {
-    const token = localStorage.getItem('token');
-    const userRole = localStorage.getItem('role');
-
-    if (!token || userRole !== 'admin') {
-        window.location.href = 'index.html';
-        return false;
-    }
-    return true;
-}
-
-function logout() {
-    localStorage.clear();
-    window.location.href = 'index.html';
-}
-
 // Credentials Modal Functions
 function showCredentialsModal() {
     if (!lastCreatedCredentials) return;
 
-    document.getElementById('credName').textContent = lastCreatedCredentials.name;
-    document.getElementById('credEmail').textContent = lastCreatedCredentials.email;
-    document.getElementById('credPassword').textContent = lastCreatedCredentials.password;
+    document.getElementById('credName').textContent = escapeHtml(lastCreatedCredentials.name);
+    document.getElementById('credEmail').textContent = escapeHtml(lastCreatedCredentials.email);
+    document.getElementById('credPassword').textContent = escapeHtml(lastCreatedCredentials.password);
     document.getElementById('credRole').textContent = capitalize(lastCreatedCredentials.role);
     
     document.getElementById('credentialsModal').classList.remove('hidden');
@@ -516,7 +459,7 @@ Login URL: ${window.location.origin}/index.html
 function openResetPasswordModal(userId, userName, userEmail) {
     resetUserId = userId;
     document.getElementById('resetUserId').value = userId;
-    document.getElementById('resetUserInfo').textContent = `${userName} (${userEmail})`;
+    document.getElementById('resetUserInfo').textContent = `${escapeHtml(userName)} (${escapeHtml(userEmail)})`;
     document.getElementById('newPassword').value = '';
     document.getElementById('resetPasswordModal').classList.remove('hidden');
 }
@@ -556,7 +499,6 @@ async function resetUserPassword(event) {
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Resetting...';
 
     try {
-        const token = localStorage.getItem('token');
         const userId = document.getElementById('resetUserId').value;
         const newPassword = document.getElementById('newPassword').value;
 
@@ -572,7 +514,7 @@ async function resetUserPassword(event) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
+                'Authorization': `Bearer ${getAuthToken()}`
             },
             body: JSON.stringify({ newPassword })
         });

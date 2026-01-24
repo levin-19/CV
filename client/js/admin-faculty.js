@@ -3,8 +3,6 @@
  * Handles CRUD operations for faculty users and profiles
  */
 
-const API_URL = 'http://localhost:5000/api';
-
 // State
 let currentPage = 1;
 let totalPages = 1;
@@ -17,21 +15,9 @@ let deletingFacultyId = null;
 // ============================================
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // Check if user is admin
-    if (!isAuthenticated()) {
-        window.location.href = 'index.html';
-        return;
-    }
+    if (!checkAuth('admin')) return;
 
     const user = getCurrentUser();
-    if (user.role !== 'admin') {
-        showToast('Access denied. Admin only.', 'error');
-        setTimeout(() => {
-            window.location.href = 'dashboard.html';
-        }, 2000);
-        return;
-    }
-
     document.getElementById('userName').textContent = user.name || user.email;
 
     // Setup search
@@ -115,11 +101,11 @@ function renderFacultyTable() {
     tbody.innerHTML = facultyList.map(faculty => {
         const profile = faculty.profile;
         const photoUrl = profile?.profileImage 
-            ? `http://localhost:5000${profile.profileImage}`
+            ? `http://localhost:5000${escapeHtml(profile.profileImage)}`
             : 'https://via.placeholder.com/50?text=No+Photo';
 
         const statusBadge = profile 
-            ? `<span class="status-badge ${profile.status}">${profile.status}</span>`
+            ? `<span class="status-badge ${escapeHtml(profile.status)}">${escapeHtml(profile.status)}</span>`
             : '<span class="status-badge inactive">N/A</span>';
 
         const profileBadge = faculty.hasProfile
@@ -129,33 +115,33 @@ function renderFacultyTable() {
         return `
             <tr>
                 <td>
-                    <img src="${photoUrl}" alt="${faculty.name}" class="faculty-photo-small">
+                    <img src="${photoUrl}" alt="${escapeHtml(faculty.name)}" class="faculty-photo-small">
                 </td>
-                <td><strong>${faculty.name}</strong></td>
-                <td>${faculty.email}</td>
-                <td>${profile?.department || '-'}</td>
-                <td>${profile?.designation || '-'}</td>
+                <td><strong>${escapeHtml(faculty.name)}</strong></td>
+                <td>${escapeHtml(faculty.email)}</td>
+                <td>${escapeHtml(profile?.department || '-')}</td>
+                <td>${escapeHtml(profile?.designation || '-')}</td>
                 <td>${statusBadge}</td>
                 <td>${profileBadge}</td>
                 <td class="action-buttons">
-                    <button class="btn-icon-small btn-edit" onclick="editUser('${faculty._id}')" title="Edit User">
+                    <button class="btn-icon-small btn-edit" onclick="editUser('${escapeHtml(faculty._id)}')" title="Edit User">
                         <i class="fas fa-user-edit"></i>
                     </button>
                     ${faculty.hasProfile ? `
-                        <button class="btn-icon-small btn-info" onclick="editProfile('${faculty._id}')" title="Edit Profile">
+                        <button class="btn-icon-small btn-info" onclick="editProfile('${escapeHtml(faculty._id)}')" title="Edit Profile">
                             <i class="fas fa-id-card"></i>
                         </button>
                         <button class="btn-icon-small ${profile.status === 'active' ? 'btn-warning' : 'btn-success'}" 
-                                onclick="toggleStatus('${faculty._id}', '${profile.status}')" 
+                                onclick="toggleStatus('${escapeHtml(faculty._id)}', '${escapeHtml(profile.status)}')" 
                                 title="${profile.status === 'active' ? 'Deactivate' : 'Activate'}">
                             <i class="fas fa-${profile.status === 'active' ? 'ban' : 'check'}"></i>
                         </button>
                     ` : `
-                        <button class="btn-icon-small btn-primary" onclick="createProfile('${faculty._id}')" title="Create Profile">
+                        <button class="btn-icon-small btn-primary" onclick="createProfile('${escapeHtml(faculty._id)}')" title="Create Profile">
                             <i class="fas fa-plus"></i>
                         </button>
                     `}
-                    <button class="btn-icon-small btn-danger" onclick="deleteUser('${faculty._id}', '${faculty.name}')" title="Delete">
+                    <button class="btn-icon-small btn-danger" onclick="deleteUser('${escapeHtml(faculty._id)}', '${escapeHtml(faculty.name)}')" title="Delete">
                         <i class="fas fa-trash"></i>
                     </button>
                 </td>
@@ -534,23 +520,4 @@ function changePage(direction) {
     if (currentPage < 1) currentPage = 1;
     if (currentPage > totalPages) currentPage = totalPages;
     loadFacultyList();
-}
-
-function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('role');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userEmail');
-    window.location.href = 'index.html';
-}
-
-function showToast(message, type = 'info') {
-    const toast = document.getElementById('toast');
-    toast.textContent = message;
-    toast.className = `toast toast-${type} show`;
-    
-    setTimeout(() => {
-        toast.className = 'toast';
-    }, 3000);
 }

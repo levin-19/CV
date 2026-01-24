@@ -2,8 +2,6 @@
  * Admin Course Management JavaScript
  */
 
-const API_URL = 'http://localhost:5000/api';
-
 let currentCourseId = null;
 let allCourses = [];
 
@@ -12,10 +10,7 @@ let allCourses = [];
 // ============================================
 
 document.addEventListener('DOMContentLoaded', async () => {
-    if (!isAuthenticated() || getCurrentUser().role !== 'admin') {
-        window.location.href = 'index.html';
-        return;
-    }
+    if (!checkAuth('admin')) return;
 
     document.getElementById('userName').textContent = getCurrentUser().name || 'Admin';
     
@@ -80,7 +75,7 @@ async function loadFaculty() {
             
             data.data.forEach(faculty => {
                 facultySelect.innerHTML += `
-                    <option value="${faculty._id}">${faculty.name} - ${faculty.email}</option>
+                    <option value="${escapeHtml(faculty._id)}">${escapeHtml(faculty.name)} - ${escapeHtml(faculty.email)}</option>
                 `;
             });
         }
@@ -95,7 +90,7 @@ async function loadDepartments() {
     const departmentFilter = document.getElementById('departmentFilter');
     
     departments.forEach(dept => {
-        departmentFilter.innerHTML += `<option value="${dept}">${dept}</option>`;
+        departmentFilter.innerHTML += `<option value="${escapeHtml(dept)}">${escapeHtml(dept)}</option>`;
     });
 }
 
@@ -121,29 +116,29 @@ function displayCourses(courses) {
         <div class="course-card">
             <div class="course-header">
                 <div>
-                    <h3>${course.courseCode} - ${course.courseName}</h3>
+                    <h3>${escapeHtml(course.courseCode)} - ${escapeHtml(course.courseName)}</h3>
                     <p class="course-meta">
-                        <i class="fas fa-building"></i> ${course.department} | 
-                        <i class="fas fa-calendar"></i> ${course.semester} ${course.year} |
-                        <i class="fas fa-award"></i> ${course.credits} Credits
+                        <i class="fas fa-building"></i> ${escapeHtml(course.department)} | 
+                        <i class="fas fa-calendar"></i> ${escapeHtml(course.semester)} ${escapeHtml(course.year)} |
+                        <i class="fas fa-award"></i> ${escapeHtml(course.credits)} Credits
                     </p>
                 </div>
-                <span class="badge badge-${course.enrollmentStatus}">
-                    ${course.enrollmentStatus}
+                <span class="badge badge-${escapeHtml(course.enrollmentStatus)}">
+                    ${escapeHtml(course.enrollmentStatus)}
                 </span>
             </div>
 
             <div class="course-body">
-                <p class="course-description">${course.description || 'No description'}</p>
+                <p class="course-description">${escapeHtml(course.description || 'No description')}</p>
                 
                 <div class="course-info">
                     <div class="info-item">
                         <i class="fas fa-chalkboard-teacher"></i>
-                        <span>${course.faculty?.name || 'No faculty assigned'}</span>
+                        <span>${escapeHtml(course.faculty?.name || 'No faculty assigned')}</span>
                     </div>
                     <div class="info-item">
                         <i class="fas fa-users"></i>
-                        <span>${course.enrolledCount || 0} students ${course.maxStudents ? `/ ${course.maxStudents}` : ''}</span>
+                        <span>${escapeHtml(course.enrolledCount || 0)} students ${course.maxStudents ? `/ ${escapeHtml(course.maxStudents)}` : ''}</span>
                     </div>
                     <div class="info-item">
                         <i class="fas fa-${course.isActive ? 'check-circle' : 'times-circle'}"></i>
@@ -153,19 +148,19 @@ function displayCourses(courses) {
 
                 ${course.prerequisites && course.prerequisites.length > 0 ? `
                     <div class="prerequisites">
-                        <strong>Prerequisites:</strong> ${course.prerequisites.join(', ')}
+                        <strong>Prerequisites:</strong> ${course.prerequisites.map(p => escapeHtml(p)).join(', ')}
                     </div>
                 ` : ''}
             </div>
 
             <div class="course-actions">
-                <button class="btn btn-sm btn-secondary" onclick="editCourse('${course._id}')">
+                <button class="btn btn-sm btn-secondary" onclick="editCourse('${escapeHtml(course._id)}')">
                     <i class="fas fa-edit"></i> Edit
                 </button>
-                <button class="btn btn-sm btn-info" onclick="viewEnrollments('${course._id}')">
+                <button class="btn btn-sm btn-info" onclick="viewEnrollments('${escapeHtml(course._id)}')">
                     <i class="fas fa-user-check"></i> Enrollments
                 </button>
-                <button class="btn btn-sm btn-danger" onclick="deleteCourse('${course._id}')">
+                <button class="btn btn-sm btn-danger" onclick="deleteCourse('${escapeHtml(course._id)}')">
                     <i class="fas fa-trash"></i> Delete
                 </button>
             </div>
@@ -352,32 +347,9 @@ async function deleteCourse(courseId) {
 }
 
 // ============================================
-// NAVIGATE TO ENROLLMENTS
+// UTILITY FUNCTIONS
 // ============================================
 
 function viewEnrollments(courseId) {
     window.location.href = `admin-enrollments.html?courseId=${courseId}`;
-}
-
-// ============================================
-// UTILITY FUNCTIONS
-// ============================================
-
-function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('role');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userEmail');
-    window.location.href = 'index.html';
-}
-
-function showToast(message, type = 'info') {
-    const toast = document.getElementById('toast');
-    toast.textContent = message;
-    toast.className = `toast toast-${type} show`;
-    
-    setTimeout(() => {
-        toast.className = 'toast';
-    }, 3000);
 }
