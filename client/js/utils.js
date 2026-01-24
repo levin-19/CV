@@ -4,7 +4,9 @@
  */
 
 // API Configuration
-const API_BASE = window.location.protocol + '//' + window.location.hostname + ':5000';
+// Note: In production, use environment variables or dynamic port detection
+const API_PORT = window.location.port || '5000';
+const API_BASE = window.location.protocol + '//' + window.location.hostname + (API_PORT ? ':' + API_PORT : ':5000');
 const API_URL = API_BASE + '/api';
 
 // ============================================

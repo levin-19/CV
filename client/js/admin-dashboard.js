@@ -77,14 +77,15 @@ function displayProfile(profile) {
     
     const profileContent = document.getElementById('profileContent');
     
+    // Safely construct photo URL with proper escaping
     const photoUrl = profile.profileImage 
-        ? `${API_BASE}${profile.profileImage}`
+        ? `${API_BASE}${escapeHtml(profile.profileImage)}`
         : 'https://via.placeholder.com/120?text=Admin';
 
     profileContent.innerHTML = `
         <div class="admin-profile-display">
             <div class="profile-avatar">
-                <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(profile.fullName)}">
+                <img src="${photoUrl}" alt="${escapeHtml(profile.fullName)}">
                 <label for="imageUpload" class="avatar-upload-btn">
                     <i class="fas fa-camera"></i>
                 </label>
@@ -191,7 +192,7 @@ async function uploadImage(event) {
     if (!file) return;
 
     // Validate file type
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+    const allowedTypes = ['image/jpeg', 'image/png'];
     if (!allowedTypes.includes(file.type)) {
         showToast('Only JPG and PNG images are allowed', 'error');
         event.target.value = ''; // Reset file input
