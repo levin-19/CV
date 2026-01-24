@@ -607,8 +607,7 @@ const resetUserPassword = async (req, res, next) => {
             data: {
                 userId: user._id,
                 email: user.email,
-                mustChangePassword: user.mustChangePassword,
-                newPassword: newPassword // Return for admin to share with user
+                mustChangePassword: user.mustChangePassword
             }
         });
 

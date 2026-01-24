@@ -1,9 +1,9 @@
 /**
  * Admin Dashboard JavaScript
  * Super Admin control panel functionality
+ * 
+ * Dependencies: utils.js (must be loaded first)
  */
-
-const API_URL = 'http://localhost:5000/api';
 
 // ============================================
 // INITIALIZATION
@@ -11,20 +11,11 @@ const API_URL = 'http://localhost:5000/api';
 
 document.addEventListener('DOMContentLoaded', async () => {
     // Check if user is admin
-    if (!isAuthenticated()) {
-        window.location.href = 'index.html';
+    if (!checkAuth('admin')) {
         return;
     }
 
     const user = getCurrentUser();
-    if (user.role !== 'admin') {
-        showToast('Access denied. Admin only.', 'error');
-        setTimeout(() => {
-            window.location.href = 'dashboard.html';
-        }, 2000);
-        return;
-    }
-
     document.getElementById('userName').textContent = user.name || 'Admin';
 
     // Load data
@@ -38,23 +29,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 async function loadSystemStats() {
     try {
-        const response = await fetch(`${API_URL}/admin/stats`, {
-            headers: {
-                'Authorization': `Bearer ${getAuthToken()}`
-            }
-        });
-
-        const data = await response.json();
-
-        if (response.ok && data.success) {
-            const stats = data.data;
-            document.getElementById('totalUsers').textContent = stats.totalUsers;
-            document.getElementById('totalStudents').textContent = stats.students;
-            document.getElementById('totalFaculty').textContent = stats.faculty;
-            document.getElementById('activeUsers').textContent = stats.activeUsers;
-        }
+        const stats = await apiCall(`${API_URL}/admin/stats`);
+        
+        document.getElementById('totalUsers').textContent = stats.totalUsers || 0;
+        document.getElementById('totalStudents').textContent = stats.students || 0;
+        document.getElementById('totalFaculty').textContent = stats.faculty || 0;
+        document.getElementById('activeUsers').textContent = stats.activeUsers || 0;
     } catch (error) {
         console.error('Error loading stats:', error);
+        showToast('Failed to load system statistics', 'error');
+        
+        // Set default values on error
+        document.getElementById('totalUsers').textContent = 'N/A';
+        document.getElementById('totalStudents').textContent = 'N/A';
+        document.getElementById('totalFaculty').textContent = 'N/A';
+        document.getElementById('activeUsers').textContent = 'N/A';
     }
 }
 
@@ -66,65 +55,64 @@ async function loadAdminProfile() {
     const profileContent = document.getElementById('profileContent');
     
     try {
-        const response = await fetch(`${API_URL}/admin/profile/me`, {
-            headers: {
-                'Authorization': `Bearer ${getAuthToken()}`
-            }
-        });
-
-        const data = await response.json();
-
-        if (response.ok && data.success) {
-            const profile = data.data;
+        const profile = await apiCall(`${API_URL}/admin/profile/me`);
+        
+        if (profile) {
             displayProfile(profile);
         } else {
-            throw new Error(data.message);
+            throw new Error('Profile data not available');
         }
     } catch (error) {
         console.error('Error loading profile:', error);
-        profileContent.innerHTML = `<p class="error-message">Error loading profile: ${error.message}</p>`;
+        profileContent.innerHTML = `<p class="error-message">Error loading profile: ${escapeHtml(error.message)}</p>`;
+        showToast('Failed to load admin profile', 'error');
     }
 }
 
 function displayProfile(profile) {
+    if (!profile) {
+        console.error('Profile is null or undefined');
+        return;
+    }
+    
     const profileContent = document.getElementById('profileContent');
     
     const photoUrl = profile.profileImage 
-        ? `http://localhost:5000${profile.profileImage}`
+        ? `${API_BASE}${profile.profileImage}`
         : 'https://via.placeholder.com/120?text=Admin';
 
     profileContent.innerHTML = `
         <div class="admin-profile-display">
             <div class="profile-avatar">
-                <img src="${photoUrl}" alt="${profile.fullName}">
+                <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(profile.fullName)}">
                 <label for="imageUpload" class="avatar-upload-btn">
                     <i class="fas fa-camera"></i>
                 </label>
                 <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="uploadImage(event)">
             </div>
             <div class="profile-details">
-                <h3>${profile.fullName}</h3>
+                <h3>${escapeHtml(profile.fullName)}</h3>
                 <p class="role-badge"><i class="fas fa-shield-alt"></i> Super Administrator</p>
                 <div class="detail-item">
                     <label><i class="fas fa-envelope"></i> Email</label>
-                    <span>${profile.email}</span>
+                    <span>${escapeHtml(profile.email)}</span>
                 </div>
                 <div class="detail-item">
                     <label><i class="fas fa-phone"></i> Contact</label>
-                    <span>${profile.contactNumber || 'Not provided'}</span>
+                    <span>${escapeHtml(profile.contactNumber || 'Not provided')}</span>
                 </div>
                 <div class="detail-item">
                     <label><i class="fas fa-building"></i> Department</label>
-                    <span>${profile.department || 'IT Administration'}</span>
+                    <span>${escapeHtml(profile.department || 'IT Administration')}</span>
                 </div>
                 <div class="detail-item">
                     <label><i class="fas fa-briefcase"></i> Designation</label>
-                    <span>${profile.designation || 'System Administrator'}</span>
+                    <span>${escapeHtml(profile.designation || 'System Administrator')}</span>
                 </div>
                 ${profile.bio ? `
                 <div class="detail-item full-width">
                     <label><i class="fas fa-info-circle"></i> Bio</label>
-                    <span>${profile.bio}</span>
+                    <span>${escapeHtml(profile.bio)}</span>
                 </div>
                 ` : ''}
             </div>
@@ -132,27 +120,21 @@ function displayProfile(profile) {
     `;
 }
 
-function openProfileModal() {
-    fetch(`${API_URL}/admin/profile/me`, {
-        headers: { 'Authorization': `Bearer ${getAuthToken()}` }
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            const profile = data.data;
-            document.getElementById('fullName').value = profile.fullName || '';
-            document.getElementById('contactNumber').value = profile.contactNumber || '';
-            document.getElementById('department').value = profile.department || '';
-            document.getElementById('designation').value = profile.designation || '';
-            document.getElementById('bio').value = profile.bio || '';
-            
-            document.getElementById('profileModal').classList.remove('hidden');
-        }
-    })
-    .catch(error => {
+async function openProfileModal() {
+    try {
+        const profile = await apiCall(`${API_URL}/admin/profile/me`);
+        
+        document.getElementById('fullName').value = profile.fullName || '';
+        document.getElementById('contactNumber').value = profile.contactNumber || '';
+        document.getElementById('department').value = profile.department || '';
+        document.getElementById('designation').value = profile.designation || '';
+        document.getElementById('bio').value = profile.bio || '';
+        
+        document.getElementById('profileModal').classList.remove('hidden');
+    } catch (error) {
         console.error('Error loading profile:', error);
         showToast('Error loading profile', 'error');
-    });
+    }
 }
 
 function closeProfileModal() {
@@ -164,39 +146,40 @@ async function saveProfile(event) {
 
     const submitBtn = document.getElementById('submitBtn');
     const originalText = submitBtn.innerHTML;
+    
+    // Validation
+    const fullName = document.getElementById('fullName').value.trim();
+    if (!fullName) {
+        showToast('Full Name is required', 'error');
+        return;
+    }
+
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
     submitBtn.disabled = true;
 
     try {
         const profileData = {
-            fullName: document.getElementById('fullName').value,
-            contactNumber: document.getElementById('contactNumber').value,
-            department: document.getElementById('department').value,
-            designation: document.getElementById('designation').value,
-            bio: document.getElementById('bio').value
+            fullName: fullName,
+            contactNumber: document.getElementById('contactNumber').value.trim(),
+            department: document.getElementById('department').value.trim(),
+            designation: document.getElementById('designation').value.trim(),
+            bio: document.getElementById('bio').value.trim()
         };
 
-        const response = await fetch(`${API_URL}/admin/profile/me`, {
+        await apiCall(`${API_URL}/admin/profile/me`, {
             method: 'PUT',
             headers: {
-                'Authorization': `Bearer ${getAuthToken()}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(profileData)
         });
 
-        const data = await response.json();
-
-        if (response.ok && data.success) {
-            showToast('Profile updated successfully!', 'success');
-            closeProfileModal();
-            await loadAdminProfile();
-        } else {
-            throw new Error(data.message);
-        }
+        showToast('Profile updated successfully!', 'success');
+        closeProfileModal();
+        await loadAdminProfile();
     } catch (error) {
         console.error('Error saving profile:', error);
-        showToast(error.message, 'error');
+        showToast(error.message || 'Failed to update profile', 'error');
     } finally {
         submitBtn.innerHTML = originalText;
         submitBtn.disabled = false;
@@ -207,15 +190,18 @@ async function uploadImage(event) {
     const file = event.target.files[0];
     if (!file) return;
 
-    // Validate
-    const allowedTypes = ['image/jpeg', 'image/png'];
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
     if (!allowedTypes.includes(file.type)) {
         showToast('Only JPG and PNG images are allowed', 'error');
+        event.target.value = ''; // Reset file input
         return;
     }
 
+    // Validate file size
     if (file.size > 5 * 1024 * 1024) {
         showToast('Image must be less than 5MB', 'error');
+        event.target.value = ''; // Reset file input
         return;
     }
 
@@ -235,37 +221,21 @@ async function uploadImage(event) {
 
         const data = await response.json();
 
-        if (response.ok && data.success) {
-            showToast('Profile image updated!', 'success');
-            await loadAdminProfile();
-        } else {
-            throw new Error(data.message);
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Failed to upload image');
         }
+
+        showToast('Profile image updated!', 'success');
+        await loadAdminProfile();
     } catch (error) {
         console.error('Error uploading image:', error);
-        showToast(error.message, 'error');
+        showToast(error.message || 'Failed to upload image', 'error');
+    } finally {
+        event.target.value = ''; // Reset file input
     }
 }
 
 // ============================================
 // UTILITY FUNCTIONS
 // ============================================
-
-function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('role');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userEmail');
-    window.location.href = 'index.html';
-}
-
-function showToast(message, type = 'info') {
-    const toast = document.getElementById('toast');
-    toast.textContent = message;
-    toast.className = `toast toast-${type} show`;
-    
-    setTimeout(() => {
-        toast.className = 'toast';
-    }, 3000);
-}
+// Note: Main utility functions are now in utils.js
