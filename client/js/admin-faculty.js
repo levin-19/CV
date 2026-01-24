@@ -105,7 +105,7 @@ function renderFacultyTable() {
             : 'https://via.placeholder.com/50?text=No+Photo';
 
         const statusBadge = profile 
-            ? `<span class="status-badge ${escapeHtml(profile.status)}">${escapeHtml(profile.status)}</span>`
+            ? `<span class="status-badge ${profile.status}">${escapeHtml(profile.status)}</span>`
             : '<span class="status-badge inactive">N/A</span>';
 
         const profileBadge = faculty.hasProfile

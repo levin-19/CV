@@ -103,7 +103,7 @@ function renderActivities(activitiesToRender) {
                         <span>${escapeHtml(activity.userId?.name || 'Unknown User')}</span>
                     </div>
                 </td>
-                <td><span class="badge badge-${escapeHtml(activity.role || 'student')}">${capitalize(activity.role || 'N/A')}</span></td>
+                <td><span class="badge badge-${activity.role || 'student'}">${escapeHtml(capitalize(activity.role || 'N/A'))}</span></td>
                 <td>
                     <span class="action-badge ${actionClass}">
                         <i class="${actionIcon}"></i> ${escapeHtml(formatAction(activity.action))}

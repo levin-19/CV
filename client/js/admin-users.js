@@ -68,7 +68,7 @@ function renderUsers(usersToRender) {
                 </div>
             </td>
             <td>${escapeHtml(user.email)}</td>
-            <td><span class="badge badge-${escapeHtml(user.role)}">${capitalize(user.role)}</span></td>
+            <td><span class="badge badge-${user.role}">${escapeHtml(capitalize(user.role))}</span></td>
             <td>
                 <label class="toggle-switch">
                     <input type="checkbox" ${user.isActive ? 'checked' : ''} 

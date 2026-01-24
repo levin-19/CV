@@ -123,7 +123,7 @@ function displayCourses(courses) {
                         <i class="fas fa-award"></i> ${escapeHtml(course.credits)} Credits
                     </p>
                 </div>
-                <span class="badge badge-${escapeHtml(course.enrollmentStatus)}">
+                <span class="badge badge-${course.enrollmentStatus}">
                     ${escapeHtml(course.enrollmentStatus)}
                 </span>
             </div>

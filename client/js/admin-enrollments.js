@@ -86,7 +86,7 @@ function displayEnrollments(enrollments) {
                     <h3>${escapeHtml(enrollment.student.name)}</h3>
                     <p>${escapeHtml(enrollment.student.email)}</p>
                 </div>
-                <span class="badge badge-${escapeHtml(enrollment.status)}">
+                <span class="badge badge-${enrollment.status}">
                     ${escapeHtml(enrollment.status)}
                 </span>
             </div>
