@@ -34,7 +34,7 @@ const {
 // @route   POST /api/auth/register
 // @desc    Register a new user (DISABLED - Users created by admin only)
 // @access  Public (DISABLED)
-// router.post('/register', registerValidation, register);
+router.post('/register', registerValidation, register);
 
 // @route   POST /api/auth/login
 // @desc    Login user
