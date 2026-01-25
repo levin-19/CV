@@ -154,12 +154,9 @@ function displayAssignments(assignments) {
             <button class="btn btn-secondary" onclick="openUploadModal('${assignment._id}')">Upload File</button>
         `;
         
-        // Faculty actions: Full control
+        // Faculty actions: Full control (no submit button - that's for students)
         const facultyActions = `
             <button class="btn btn-primary" onclick="editAssignment('${assignment._id}')">Edit</button>
-            ${assignment.status !== 'submitted' && assignment.status !== 'graded' ? `
-                <button class="btn btn-success" onclick="submitAssignment('${assignment._id}')">Mark as Submitted</button>
-            ` : ''}
             <button class="btn btn-secondary" onclick="openUploadModal('${assignment._id}')">Upload File</button>
             <button class="btn btn-danger" onclick="deleteAssignment('${assignment._id}')">Delete</button>
         `;
