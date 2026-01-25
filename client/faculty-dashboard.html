@@ -209,7 +209,7 @@
             container.innerHTML = courses.map(course => `
                 <div class="item">
                     <h4>${course.courseCode} - ${course.courseName}</h4>
-                    <p>Department: ${course.department} • Credits: ${course.credits} • Capacity: ${course.enrolledStudents || 0}/${course.capacity}</p>
+                    <p>Department: ${course.department} • Credits: ${course.credits} • Capacity: ${course.maxStudents || 'Unlimited'}</p>
                 </div>
             `).join('');
         }

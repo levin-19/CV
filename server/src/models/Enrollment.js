@@ -74,14 +74,13 @@ enrollmentSchema.methods.approve = async function(adminId) {
     }
     
     // Check if course has reached capacity
-    if (course.capacity || course.maxStudents) {
-        const maxStudents = course.capacity || course.maxStudents;
+    if (course.maxStudents) {
         const approvedCount = await this.constructor.countDocuments({
             course: this.course,
             status: 'approved'
         });
         
-        if (approvedCount >= maxStudents) {
+        if (approvedCount >= course.maxStudents) {
             throw new Error('Course has reached maximum enrollment capacity. Cannot approve enrollment.');
         }
     }
