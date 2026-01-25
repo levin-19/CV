@@ -11,7 +11,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
-    document.getElementById('userName').textContent = getCurrentUser().name || 'Student';
+    // Set user name in navbar
+    document.getElementById('user-name').textContent = getCurrentUser().name || 'Student';
+    
+    // Add logout button handler
+    document.getElementById('logout-btn').addEventListener('click', logout);
     
     await loadCourses();
     await loadEnrollments();

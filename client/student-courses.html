@@ -35,18 +35,20 @@
 </head>
 <body>
     <nav class="navbar">
-        <div class="nav-brand"><i class="fas fa-graduation-cap"></i><span>CourseVault</span></div>
-        <ul class="nav-links">
-            <li><a href="student-dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-            <li><a href="student-courses.html" class="active"><i class="fas fa-book"></i> Courses</a></li>
-            <li><a href="notes.html"><i class="fas fa-file-alt"></i> Notes</a></li>
-            <li><a href="assignments.html"><i class="fas fa-tasks"></i> Assignments</a></li>
-            <li><a href="exams.html"><i class="fas fa-clipboard-list"></i> Exams</a></li>
-            <li><a href="resources.html"><i class="fas fa-link"></i> Resources</a></li>
+        <div class="nav-brand">
+            <h1>🎓 CourseVault</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="student-dashboard.html">Dashboard</a></li>
+            <li><a href="student-courses.html" class="active">Courses</a></li>
+            <li><a href="notes.html">Notes</a></li>
+            <li><a href="assignments.html">Assignments</a></li>
+            <li><a href="resources.html">Resources</a></li>
+            <li><a href="exams.html">Exams</a></li>
         </ul>
-        <div class="nav-actions">
-            <span class="user-name" id="userName">Student</span>
-            <button class="btn btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        <div class="nav-user">
+            <span id="user-name">Loading...</span>
+            <button id="logout-btn" class="btn btn-secondary">Logout</button>
         </div>
     </nav>
 
