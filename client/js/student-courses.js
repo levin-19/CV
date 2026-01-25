@@ -28,9 +28,6 @@ document.getElementById('user-name').textContent = user.name || 'User';
 document.getElementById('logout-btn').addEventListener('click', () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
-    localStorage.removeItem('role');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userEmail');
     window.location.href = 'index.html';
 });
 
