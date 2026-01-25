@@ -32,49 +32,10 @@
 
                 <button type="submit" class="btn btn-primary">Login</button>
 
-                <p class="form-footer">
-                    Don't have an account? <a href="#" id="showRegister">Register here</a>
-                </p>
+                <!-- Registration removed: Only admin-created users can access the system -->
             </form>
 
             <div class="alert" id="login-alert"></div>
-        </div>
-
-        <!-- Register Form -->
-        <div class="form-container hidden" id="registerForm">
-            <div class="form-header">
-                <h1>🎓 CourseVault</h1>
-                <p>Your Academic Companion</p>
-            </div>
-
-            <form id="register-form">
-                <h2>Register</h2>
-
-                <div class="form-group">
-                    <label for="register-name">Full Name</label>
-                    <input type="text" id="register-name" name="name" placeholder="John Doe" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="register-email">Email</label>
-                    <input type="email" id="register-email" name="email" placeholder="your.email@university.edu"
-                        required>
-                </div>
-
-                <div class="form-group">
-                    <label for="register-password">Password</label>
-                    <input type="password" id="register-password" name="password" placeholder="••••••••" minlength="6"
-                        required>
-                </div>
-
-                <button type="submit" class="btn btn-primary">Register</button>
-
-                <p class="form-footer">
-                    Already have an account? <a href="#" id="showLogin">Login here</a>
-                </p>
-            </form>
-
-            <div class="alert" id="register-alert"></div>
         </div>
     </div>
 
