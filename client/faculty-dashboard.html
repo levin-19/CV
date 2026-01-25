@@ -33,31 +33,31 @@
     <main class="main-content">
         <div class="container">
             <h2>Faculty Dashboard</h2>
-            <p class="subtitle">Manage your profile and view academic content</p>
+            <p class="subtitle">Manage your courses and academic content</p>
 
             <!-- Stats Cards -->
             <div class="stats-grid">
                 <div class="stat-card">
-                    <div class="stat-icon">📝</div>
-                    <div class="stat-info">
-                        <h3 id="notes-count">0</h3>
-                        <p>Total Notes</p>
-                    </div>
-                </div>
-
-                <div class="stat-card">
                     <div class="stat-icon">📚</div>
                     <div class="stat-info">
-                        <h3 id="assignments-count">0</h3>
-                        <p>Assignments</p>
+                        <h3 id="courses-count">0</h3>
+                        <p>Assigned Courses</p>
                     </div>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon">🔗</div>
+                    <div class="stat-icon">👥</div>
                     <div class="stat-info">
-                        <h3 id="resources-count">0</h3>
-                        <p>Resources</p>
+                        <h3 id="students-count">0</h3>
+                        <p>Total Students</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📝</div>
+                    <div class="stat-info">
+                        <h3 id="assignments-count">0</h3>
+                        <p>Active Assignments</p>
                     </div>
                 </div>
 
@@ -74,27 +74,11 @@
             <div class="section">
                 <h3>Quick Actions</h3>
                 <div class="quick-actions">
-                    <a href="notes.html" class="action-card">
-                        <div class="action-icon">📝</div>
-                        <div class="action-text">
-                            <h4>Create Note</h4>
-                            <p>Add study notes</p>
-                        </div>
-                    </a>
-
                     <a href="assignments.html" class="action-card">
                         <div class="action-icon">📚</div>
                         <div class="action-text">
-                            <h4>New Assignment</h4>
-                            <p>Track assignments</p>
-                        </div>
-                    </a>
-
-                    <a href="resources.html" class="action-card">
-                        <div class="action-icon">🔗</div>
-                        <div class="action-text">
-                            <h4>Add Resource</h4>
-                            <p>Save learning materials</p>
+                            <h4>Create Assignment</h4>
+                            <p>Add new assignment</p>
                         </div>
                     </a>
 
@@ -102,31 +86,33 @@
                         <div class="action-icon">📅</div>
                         <div class="action-text">
                             <h4>Schedule Exam</h4>
-                            <p>Add exam date</p>
+                            <p>Add exam schedule</p>
+                        </div>
+                    </a>
+
+                    <a href="resources.html" class="action-card">
+                        <div class="action-icon">🔗</div>
+                        <div class="action-text">
+                            <h4>Upload Resource</h4>
+                            <p>Share learning materials</p>
+                        </div>
+                    </a>
+
+                    <a href="notes.html" class="action-card">
+                        <div class="action-icon">📝</div>
+                        <div class="action-text">
+                            <h4>Add Note</h4>
+                            <p>Create course notes</p>
                         </div>
                     </a>
                 </div>
             </div>
 
-            <!-- Recent Activity -->
+            <!-- Assigned Courses Section -->
             <div class="section">
-                <h3>Recent Notes</h3>
-                <div id="recent-notes" class="items-list">
-                    <p class="loading">Loading recent notes...</p>
-                </div>
-            </div>
-
-            <div class="section">
-                <h3>Pending Assignments</h3>
-                <div id="pending-assignments" class="items-list">
-                    <p class="loading">Loading assignments...</p>
-                </div>
-            </div>
-
-            <div class="section">
-                <h3>Upcoming Exams</h3>
-                <div id="upcoming-exams" class="items-list">
-                    <p class="loading">Loading exams...</p>
+                <h3>My Assigned Courses</h3>
+                <div id="assigned-courses" class="items-list">
+                    <p class="loading">Loading assigned courses...</p>
                 </div>
             </div>
         </div>
@@ -166,13 +152,28 @@
         // Fetch dashboard statistics
         async function fetchDashboardStats() {
             try {
-                // Fetch notes count
-                const notesResponse = await fetch(`${API_URL}/notes`, {
+                // Fetch assigned courses
+                const coursesResponse = await fetch(`${API_URL}/courses/faculty/my-courses`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
-                const notesData = await notesResponse.json();
-                const notesCount = notesData.success ? notesData.data.length : 0;
-                document.getElementById('notes-count').textContent = notesCount;
+                const coursesData = await coursesResponse.json();
+                const courses = coursesData.success ? coursesData.data : [];
+                document.getElementById('courses-count').textContent = courses.length;
+                
+                // Calculate total enrolled students across all courses
+                let totalStudents = 0;
+                if (courses.length > 0) {
+                    for (const course of courses) {
+                        const enrollmentResponse = await fetch(`${API_URL}/enrollments/course/${course._id}/approved`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        const enrollmentData = await enrollmentResponse.json();
+                        if (enrollmentData.success) {
+                            totalStudents += enrollmentData.data.length;
+                        }
+                    }
+                }
+                document.getElementById('students-count').textContent = totalStudents;
                 
                 // Fetch assignments count
                 const assignmentsResponse = await fetch(`${API_URL}/assignments`, {
@@ -182,97 +183,36 @@
                 const assignmentsCount = assignmentsData.success ? assignmentsData.data.length : 0;
                 document.getElementById('assignments-count').textContent = assignmentsCount;
                 
-                // Fetch resources count
-                const resourcesResponse = await fetch(`${API_URL}/resources`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                const resourcesData = await resourcesResponse.json();
-                const resourcesCount = resourcesData.success ? resourcesData.data.length : 0;
-                document.getElementById('resources-count').textContent = resourcesCount;
-                
                 // Fetch exams count
                 const examsResponse = await fetch(`${API_URL}/exams`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 const examsData = await examsResponse.json();
-                const examsCount = examsData.success ? examsData.data.length : 0;
-                document.getElementById('exams-count').textContent = examsCount;
+                const upcomingExams = examsData.success ? examsData.data.filter(exam => new Date(exam.date) >= new Date()) : [];
+                document.getElementById('exams-count').textContent = upcomingExams.length;
                 
-                // Display recent items
-                displayRecentNotes(notesData.data || []);
-                displayPendingAssignments(assignmentsData.data || []);
-                displayUpcomingExams(examsData.data || []);
+                // Display assigned courses
+                displayAssignedCourses(courses);
             } catch (error) {
                 console.error('Error fetching dashboard stats:', error);
             }
         }
 
-        // Display recent notes
-        function displayRecentNotes(notes) {
-            const container = document.getElementById('recent-notes');
+        // Display assigned courses
+        function displayAssignedCourses(courses) {
+            const container = document.getElementById('assigned-courses');
             
-            if (!notes || notes.length === 0) {
-                container.innerHTML = '<p class="loading">No notes yet. Create your first note!</p>';
+            if (!courses || courses.length === 0) {
+                container.innerHTML = '<p class="loading">You have no assigned courses yet.</p>';
                 return;
             }
             
-            const recentNotes = notes.slice(0, 5);
-            
-            container.innerHTML = recentNotes.map(note => `
+            container.innerHTML = courses.map(course => `
                 <div class="item">
-                    <h4>${note.title}</h4>
-                    <p>${note.category} • ${new Date(note.createdAt).toLocaleDateString()}</p>
+                    <h4>${course.courseCode} - ${course.courseName}</h4>
+                    <p>Department: ${course.department} • Credits: ${course.credits} • Capacity: ${course.enrolledStudents || 0}/${course.capacity}</p>
                 </div>
             `).join('');
-        }
-
-        // Display pending assignments
-        function displayPendingAssignments(assignments) {
-            const container = document.getElementById('pending-assignments');
-            
-            const pendingAssignments = assignments.filter(a => a.status === 'pending' || a.status === 'in-progress');
-            
-            if (pendingAssignments.length === 0) {
-                container.innerHTML = '<p class="loading">No pending assignments. Great job!</p>';
-                return;
-            }
-            
-            const recentPending = pendingAssignments.slice(0, 5);
-            
-            container.innerHTML = recentPending.map(assignment => {
-                const dueDate = new Date(assignment.dueDate);
-                const isOverdue = dueDate < new Date();
-                
-                return `
-                    <div class="item">
-                        <h4>${assignment.title}</h4>
-                        <p>${assignment.subject} • Due: ${dueDate.toLocaleDateString()} ${isOverdue ? '<span style="color: red;">(Overdue!)</span>' : ''}</p>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        // Display upcoming exams
-        function displayUpcomingExams(exams) {
-            const container = document.getElementById('upcoming-exams');
-            
-            const upcomingExams = exams.filter(exam => new Date(exam.date) >= new Date()).slice(0, 5);
-            
-            if (upcomingExams.length === 0) {
-                container.innerHTML = '<p class="loading">No upcoming exams scheduled.</p>';
-                return;
-            }
-            
-            container.innerHTML = upcomingExams.map(exam => {
-                const examDate = new Date(exam.date);
-                
-                return `
-                    <div class="item">
-                        <h4>${exam.subject}</h4>
-                        <p>${examDate.toLocaleDateString()} at ${exam.time} • ${exam.venue}</p>
-                    </div>
-                `;
-            }).join('');
         }
 
         // Initialize dashboard
