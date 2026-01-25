@@ -441,6 +441,18 @@ td {
     overflow-y: auto;
 }
 
+/* Large modal for complex forms like faculty profile editing */
+.modal-content.large-modal {
+    max-width: 900px;
+    width: 95%;
+}
+
+/* Small modal for simple confirmations */
+.modal-content.small-modal {
+    max-width: 400px;
+    width: 85%;
+}
+
 @keyframes slideUp {
     from {
         transform: translateY(20px);
@@ -646,6 +658,17 @@ td {
     }
 }
 
+/* ===== Tablet Responsiveness (Medium Screens) ===== */
+@media (max-width: 1024px) {
+    .modal-content.large-modal {
+        max-width: 700px;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media (max-width: 768px) {
     .container {
         padding: 1rem;
@@ -718,6 +741,18 @@ td {
 
     .modal-content {
         width: 95%;
+        max-width: none;
+    }
+    
+    .modal-content.large-modal,
+    .modal-content.small-modal {
+        width: 95%;
+        max-width: none;
+    }
+    
+    /* Stack form grid columns on mobile */
+    .form-grid {
+        grid-template-columns: 1fr !important;
     }
 
     .modal-footer {
