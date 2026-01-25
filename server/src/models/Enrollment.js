@@ -64,7 +64,28 @@ enrollmentSchema.index({ status: 1 });
 enrollmentSchema.index({ enrollmentDate: -1 });
 
 // Instance method to approve enrollment
-enrollmentSchema.methods.approve = function(adminId) {
+enrollmentSchema.methods.approve = async function(adminId) {
+    // Check seat availability before approval
+    const Course = mongoose.model('Course');
+    const course = await Course.findById(this.course);
+    
+    if (!course) {
+        throw new Error('Course not found');
+    }
+    
+    // Check if course has reached capacity
+    if (course.capacity || course.maxStudents) {
+        const maxStudents = course.capacity || course.maxStudents;
+        const approvedCount = await this.constructor.countDocuments({
+            course: this.course,
+            status: 'approved'
+        });
+        
+        if (approvedCount >= maxStudents) {
+            throw new Error('Course has reached maximum enrollment capacity. Cannot approve enrollment.');
+        }
+    }
+    
     this.status = 'approved';
     this.approvedBy = adminId;
     this.approvalDate = new Date();

@@ -232,6 +232,7 @@ exports.approveEnrollment = async (req, res) => {
             });
         }
 
+        // Attempt to approve - will check seat availability
         await enrollment.approve(req.user._id);
         await enrollment.populate([
             { path: 'student', select: 'name email' },
@@ -246,6 +247,15 @@ exports.approveEnrollment = async (req, res) => {
         });
     } catch (error) {
         console.error('Approve enrollment error:', error);
+        
+        // Return specific error message for seat availability issues
+        if (error.message.includes('capacity')) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+        
         res.status(500).json({
             success: false,
             message: error.message || 'Server error'
