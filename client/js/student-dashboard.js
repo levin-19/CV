@@ -142,5 +142,45 @@ function displayUpcomingExams(exams) {
     }).join('');
 }
 
+// Display enrolled courses
+async function displayEnrolledCourses() {
+    const container = document.getElementById('enrolled-courses');
+    
+    try {
+        const response = await fetch(`${API_URL}/enrollments/my-enrollments`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        const data = await response.json();
+        
+        if (!data.success || !data.data || data.data.length === 0) {
+            container.innerHTML = '<p class="loading">You are not enrolled in any courses yet. <a href="student-courses.html">Browse available courses</a></p>';
+            return;
+        }
+        
+        // Filter only approved enrollments
+        const approvedEnrollments = data.data.filter(enrollment => enrollment.status === 'approved');
+        
+        if (approvedEnrollments.length === 0) {
+            container.innerHTML = '<p class="loading">No approved enrollments yet. Check your <a href="student-courses.html">enrollment requests</a></p>';
+            return;
+        }
+        
+        container.innerHTML = approvedEnrollments.map(enrollment => {
+            const course = enrollment.course;
+            return `
+                <div class="item">
+                    <h4>${course.courseCode} - ${course.courseName}</h4>
+                    <p>Department: ${course.department} • Credits: ${course.credits} • Faculty: ${course.faculty?.name || 'TBA'}</p>
+                </div>
+            `;
+        }).join('');
+    } catch (error) {
+        console.error('Error fetching enrolled courses:', error);
+        container.innerHTML = '<p class="loading">Failed to load enrolled courses.</p>';
+    }
+}
+
 // Initialize dashboard
 fetchDashboardStats();
+displayEnrolledCourses();

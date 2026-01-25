@@ -17,11 +17,11 @@
         </div>
         <ul class="nav-menu">
             <li><a href="student-dashboard.html" class="active">Dashboard</a></li>
+            <li><a href="student-courses.html">Courses</a></li>
             <li><a href="notes.html">Notes</a></li>
             <li><a href="assignments.html">Assignments</a></li>
             <li><a href="resources.html">Resources</a></li>
             <li><a href="exams.html">Exams</a></li>
-            <!-- <li><a href="faculty.html">Faculty</a></li> -->
         </ul>
         <div class="nav-user">
             <span id="user-name">Loading...</span>
@@ -74,37 +74,45 @@
             <div class="section">
                 <h3>Quick Actions</h3>
                 <div class="quick-actions">
+                    <a href="student-courses.html" class="action-card">
+                        <div class="action-icon">📖</div>
+                        <div class="action-text">
+                            <h4>Browse Courses</h4>
+                            <p>Enroll in courses</p>
+                        </div>
+                    </a>
+
                     <a href="notes.html" class="action-card">
                         <div class="action-icon">📝</div>
                         <div class="action-text">
-                            <h4>Create Note</h4>
-                            <p>Add study notes</p>
+                            <h4>My Notes</h4>
+                            <p>View study notes</p>
                         </div>
                     </a>
 
                     <a href="assignments.html" class="action-card">
                         <div class="action-icon">📚</div>
                         <div class="action-text">
-                            <h4>New Assignment</h4>
-                            <p>Track assignments</p>
-                        </div>
-                    </a>
-
-                    <a href="resources.html" class="action-card">
-                        <div class="action-icon">🔗</div>
-                        <div class="action-text">
-                            <h4>Add Resource</h4>
-                            <p>Save learning materials</p>
+                            <h4>Assignments</h4>
+                            <p>Submit assignments</p>
                         </div>
                     </a>
 
                     <a href="exams.html" class="action-card">
                         <div class="action-icon">📅</div>
                         <div class="action-text">
-                            <h4>Schedule Exam</h4>
-                            <p>Add exam date</p>
+                            <h4>Exams</h4>
+                            <p>View exam schedule</p>
                         </div>
                     </a>
+                </div>
+            </div>
+
+            <!-- Enrolled Courses Section -->
+            <div class="section">
+                <h3>My Enrolled Courses</h3>
+                <div id="enrolled-courses" class="items-list">
+                    <p class="loading">Loading enrolled courses...</p>
                 </div>
             </div>
 
