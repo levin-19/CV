@@ -3,20 +3,40 @@
  */
 
 const API_URL = 'http://localhost:5000/api';
+
+// Check authentication
+const token = localStorage.getItem('token');
+const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+if (!token) {
+    window.location.href = 'index.html';
+}
+
+// Verify user is student
+if (user.role !== 'student') {
+    if (user.role === 'admin') {
+        window.location.href = 'admin-dashboard.html';
+    } else if (user.role === 'faculty') {
+        window.location.href = 'faculty-dashboard.html';
+    }
+}
+
+// Set user name in navbar
+document.getElementById('user-name').textContent = user.name || 'User';
+
+// Handle logout
+document.getElementById('logout-btn').addEventListener('click', () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('role');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userEmail');
+    window.location.href = 'index.html';
+});
+
 let allCourses = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
-    if (!isAuthenticated() || getCurrentUser().role !== 'student') {
-        window.location.href = 'index.html';
-        return;
-    }
-
-    // Set user name in navbar
-    document.getElementById('user-name').textContent = getCurrentUser().name || 'Student';
-    
-    // Add logout button handler
-    document.getElementById('logout-btn').addEventListener('click', logout);
-    
     await loadCourses();
     await loadEnrollments();
 
@@ -28,7 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function loadCourses() {
     try {
         const response = await fetch(`${API_URL}/courses`, {
-            headers: { 'Authorization': `Bearer ${getAuthToken()}` }
+            headers: { 'Authorization': `Bearer ${token}` }
         });
 
         const data = await response.json();
@@ -117,7 +137,7 @@ async function enrollInCourse(courseId) {
         const response = await fetch(`${API_URL}/enrollments`, {
             method: 'POST',
             headers: {
-                'Authorization': `Bearer ${getAuthToken()}`,
+                'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({ courseId })
@@ -139,7 +159,7 @@ async function enrollInCourse(courseId) {
 async function loadEnrollments() {
     try {
         const response = await fetch(`${API_URL}/enrollments/my-enrollments`, {
-            headers: { 'Authorization': `Bearer ${getAuthToken()}` }
+            headers: { 'Authorization': `Bearer ${token}` }
         });
 
         const data = await response.json();
@@ -183,15 +203,6 @@ function showTab(tab) {
 
     document.getElementById('availableTab').style.display = tab === 'available' ? 'block' : 'none';
     document.getElementById('enrolledTab').style.display = tab === 'enrolled' ? 'block' : 'none';
-}
-
-function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('role');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userEmail');
-    window.location.href = 'index.html';
 }
 
 function showToast(message, type = 'info') {
