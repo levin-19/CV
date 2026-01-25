@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty - CourseVault</title>
+    <link rel="stylesheet" href="css/faculty-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🎓 CourseVault</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#" id="dashboardLink">Dashboard</a></li>
+            <li><a href="notes.html">Notes</a></li>
+            <li><a href="assignments.html">Assignments</a></li>
+            <li><a href="resources.html">Resources</a></li>
+            <li><a href="exams.html">Exams</a></li>
+            <li><a href="faculty.html" class="active">Faculty</a></li>
+        </ul>
+        <div class="nav-user">
+            <span id="user-name">Loading...</span>
+            <button id="logout-btn" class="btn btn-secondary">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h2>👩‍🏫 Faculty Directory</h2>
+                <p class="subtitle">Browse university faculty members and instructors</p>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="filter-bar">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Search faculty by name, department, or course...">
+                    <button id="search-btn" class="btn btn-primary">Search</button>
+                </div>
+                <div class="filter-options">
+                    <select id="department-filter">
+                        <option value="">All Departments</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Business">Business</option>
+                        <option value="Arts">Arts</option>
+                    </select>
+                    <select id="designation-filter">
+                        <option value="">All Designations</option>
+                        <option value="Lecturer">Lecturer</option>
+                        <option value="Senior Lecturer">Senior Lecturer</option>
+                        <option value="Assistant Professor">Assistant Professor</option>
+                        <option value="Associate Professor">Associate Professor</option>
+                        <option value="Professor">Professor</option>
+                        <option value="Department Head">Department Head</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Admin Actions (Hidden for students) -->
+            <div id="admin-actions" class="admin-actions hidden">
+                <button id="add-faculty-btn" class="btn btn-success">+ Add New Faculty</button>
+            </div>
+
+            <!-- Faculty Grid -->
+            <div id="faculty-grid" class="faculty-grid">
+                <p class="loading">Loading faculty...</p>
+            </div>
+
+            <!-- Pagination -->
+            <div id="pagination" class="pagination hidden">
+                <button id="prev-page" class="btn btn-secondary">← Previous</button>
+                <span id="page-info">Page 1 of 1</span>
+                <button id="next-page" class="btn btn-secondary">Next →</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Faculty Details Modal -->
+    <div id="faculty-modal" class="modal hidden">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 id="modal-title">Faculty Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="faculty-details">
+                <!-- Faculty details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Faculty Modal (Admin only) -->
+    <div id="faculty-form-modal" class="modal hidden">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3 id="form-modal-title">Add New Faculty</h3>
+                <button class="modal-close" onclick="closeFormModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="faculty-form" enctype="multipart/form-data">
+                    <input type="hidden" id="faculty-id">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fullName">Full Name *</label>
+                            <input type="text" id="fullName" name="fullName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="designation">Designation *</label>
+                            <select id="designation" name="designation" required>
+                                <option value="">Select Designation</option>
+                                <option value="Lecturer">Lecturer</option>
+                                <option value="Senior Lecturer">Senior Lecturer</option>
+                                <option value="Assistant Professor">Assistant Professor</option>
+                                <option value="Associate Professor">Associate Professor</option>
+                                <option value="Professor">Professor</option>
+                                <option value="Visiting Faculty">Visiting Faculty</option>
+                                <option value="Adjunct Professor">Adjunct Professor</option>
+                                <option value="Department Head">Department Head</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="department">Department *</label>
+                            <input type="text" id="department" name="department" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">University Email *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">Phone</label>
+                            <input type="text" id="phone" name="phone" placeholder="+1-234-567-8900">
+                        </div>
+                        <div class="form-group">
+                            <label for="officeLocation">Office Location</label>
+                            <input type="text" id="officeLocation" name="officeLocation"
+                                placeholder="Building A, Room 101">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="officeHours">Office Hours</label>
+                        <input type="text" id="officeHours" name="officeHours" placeholder="Mon-Fri: 9:00 AM - 5:00 PM">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="coursesTaught">Courses Taught</label>
+                        <input type="text" id="coursesTaught" name="coursesTaught"
+                            placeholder="Enter courses separated by commas">
+                        <small>e.g., Data Structures, Algorithms, Database Systems</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bio">Short Bio</label>
+                        <textarea id="bio" name="bio" rows="4" maxlength="1000"
+                            placeholder="Brief description about the faculty member..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profilePhoto">Profile Photo</label>
+                        <input type="file" id="profilePhoto" name="profilePhoto"
+                            accept="image/jpeg,image/png,image/jpg">
+                        <small>Accepted formats: JPG, JPEG, PNG. Max size: 5MB</small>
+                    </div>
+
+                    <div class="form-group" id="status-group">
+                        <label>
+                            <input type="checkbox" id="isActive" name="isActive" checked>
+                            Active Status
+                        </label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeFormModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="submit-btn">Add Faculty</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal hidden">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3>Confirm Delete</h3>
+                <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="delete-faculty-name"></strong>?</p>
+                <p class="warning-text">This action cannot be undone.</p>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="js/faculty.js"></script>
+</body>
+
+</html>

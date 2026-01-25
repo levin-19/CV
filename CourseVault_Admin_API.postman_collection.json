@@ -1,0 +1,895 @@
+{
+	"info": {
+		"_postman_id": "admin-api-tests-2026",
+		"name": "CourseVault - Admin System API",
+		"description": "Complete Postman collection for testing CourseVault Admin (Super Admin) API endpoints.\n\n**Setup Instructions:**\n1. Import this collection into Postman\n2. Set environment variables: BASE_URL, ADMIN_TOKEN\n3. Login as admin first to get token\n4. Use token in Authorization header for all protected routes\n\n**Admin Credentials:**\n- Email: admin@coursevault.edu\n- Password: Admin@2026Secure!\n\n**Security Notes:**\n- Only ONE admin can exist\n- Admin cannot delete or deactivate self\n- All endpoints require JWT authentication\n- Strong password validation enforced",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Admin Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('ADMIN_TOKEN', response.data.token);",
+									"    pm.test('Admin login successful', function() {",
+									"        pm.expect(response.success).to.be.true;",
+									"        pm.expect(response.data.user.role).to.eql('admin');",
+									"    });",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@coursevault.edu\",\n    \"password\": \"Admin@2026Secure!\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/auth/login",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "auth", "login"]
+						},
+						"description": "Login as Super Admin. Saves token to environment variable."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Admin Profile",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Get admin profile', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.success).to.be.true;",
+									"    pm.expect(response.data.role).to.eql('admin');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/auth/me",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "auth", "me"]
+						},
+						"description": "Get current logged-in admin user details"
+					},
+					"response": []
+				},
+				{
+					"name": "Test Unauthorized Access",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Unauthorized request blocked', function() {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Test that admin endpoints reject requests without token"
+					},
+					"response": []
+				}
+			],
+			"description": "Admin authentication and authorization tests"
+		},
+		{
+			"name": "User Management",
+			"item": [
+				{
+					"name": "Create Student",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('STUDENT_ID', response.data._id);",
+									"    pm.test('Student created successfully', function() {",
+									"        pm.expect(response.success).to.be.true;",
+									"        pm.expect(response.data.role).to.eql('student');",
+									"    });",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@university.edu\",\n    \"password\": \"Student@2026\",\n    \"role\": \"student\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Admin creates a new student account"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Faculty",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('FACULTY_ID', response.data._id);",
+									"    pm.test('Faculty created successfully', function() {",
+									"        pm.expect(response.success).to.be.true;",
+									"        pm.expect(response.data.role).to.eql('faculty');",
+									"    });",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Dr. Jane Smith\",\n    \"email\": \"jane.smith@university.edu\",\n    \"password\": \"Faculty@2026\",\n    \"role\": \"faculty\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Admin creates a new faculty account"
+					},
+					"response": []
+				},
+				{
+					"name": "Get All Users",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Get all users', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.success).to.be.true;",
+									"    pm.expect(response.data).to.be.an('array');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Get all users in the system"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Users by Role (Students)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users?role=student",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users"],
+							"query": [
+								{
+									"key": "role",
+									"value": "student"
+								}
+							]
+						},
+						"description": "Filter users by role (student)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Users by Role (Faculty)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users?role=faculty",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users"],
+							"query": [
+								{
+									"key": "role",
+									"value": "faculty"
+								}
+							]
+						},
+						"description": "Filter users by role (faculty)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Active Users Only",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users?isActive=true",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users"],
+							"query": [
+								{
+									"key": "isActive",
+									"value": "true"
+								}
+							]
+						},
+						"description": "Get only active users"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users/{{STUDENT_ID}}",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users", "{{STUDENT_ID}}"]
+						},
+						"description": "Get specific user by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Update User Details",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('User updated successfully', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.success).to.be.true;",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"John Doe Updated\",\n    \"email\": \"john.doe.updated@university.edu\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users/{{STUDENT_ID}}",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users", "{{STUDENT_ID}}"]
+						},
+						"description": "Update user details (name, email, password)"
+					},
+					"response": []
+				},
+				{
+					"name": "Change User Role (Student to Faculty)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Role changed successfully', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.success).to.be.true;",
+									"    pm.expect(response.data.role).to.eql('faculty');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"role\": \"faculty\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users/{{STUDENT_ID}}/role",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users", "{{STUDENT_ID}}", "role"]
+						},
+						"description": "Change user role (student ↔ faculty)"
+					},
+					"response": []
+				},
+				{
+					"name": "Deactivate User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('User deactivated', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.success).to.be.true;",
+									"    pm.expect(response.data.isActive).to.be.false;",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"isActive\": false\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users/{{STUDENT_ID}}/status",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users", "{{STUDENT_ID}}", "status"]
+						},
+						"description": "Deactivate user account (prevents login)"
+					},
+					"response": []
+				},
+				{
+					"name": "Activate User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('User activated', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.success).to.be.true;",
+									"    pm.expect(response.data.isActive).to.be.true;",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"isActive\": true\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users/{{STUDENT_ID}}/status",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users", "{{STUDENT_ID}}", "status"]
+						},
+						"description": "Activate user account"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete User",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('User deleted successfully', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.success).to.be.true;",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users/{{STUDENT_ID}}",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users", "{{STUDENT_ID}}"]
+						},
+						"description": "Delete user permanently (cannot delete admin)"
+					},
+					"response": []
+				}
+			],
+			"description": "Admin user management operations (CRUD)"
+		},
+		{
+			"name": "Admin Profile",
+			"item": [
+				{
+					"name": "Get Admin Profile",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Get admin profile', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.success).to.be.true;",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/profile/me",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "profile", "me"]
+						},
+						"description": "Get admin profile details"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Admin Profile",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Admin profile updated', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.success).to.be.true;",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"fullName\": \"Admin User\",\n    \"contactNumber\": \"+1-555-0100\",\n    \"department\": \"Administration\",\n    \"designation\": \"System Administrator\",\n    \"bio\": \"CourseVault Super Administrator\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/profile/me",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "profile", "me"]
+						},
+						"description": "Update admin profile information"
+					},
+					"response": []
+				},
+				{
+					"name": "Upload Admin Profile Image",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "image",
+									"type": "file",
+									"src": "/path/to/admin-photo.jpg",
+									"description": "Admin profile photo (JPG/PNG, max 5MB)"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/profile/upload",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "profile", "upload"]
+						},
+						"description": "Upload admin profile photo (JPG/PNG, 5MB max)"
+					},
+					"response": []
+				}
+			],
+			"description": "Admin profile management"
+		},
+		{
+			"name": "System Statistics",
+			"item": [
+				{
+					"name": "Get System Stats",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Get system statistics', function() {",
+									"    const response = pm.response.json();",
+									"    pm.expect(response.success).to.be.true;",
+									"    pm.expect(response.data).to.have.property('totalUsers');",
+									"    pm.expect(response.data).to.have.property('totalStudents');",
+									"    pm.expect(response.data).to.have.property('totalFaculty');",
+									"    pm.expect(response.data).to.have.property('totalAdmins');",
+									"    pm.expect(response.data.totalAdmins).to.eql(1);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/stats",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "stats"]
+						},
+						"description": "Get system-wide user statistics"
+					},
+					"response": []
+				}
+			],
+			"description": "System statistics and metrics"
+		},
+		{
+			"name": "Security Tests",
+			"item": [
+				{
+					"name": "Prevent Admin Creation via API",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Cannot create admin via API', function() {",
+									"    pm.expect(pm.response.code).to.be.oneOf([400, 403]);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Fake Admin\",\n    \"email\": \"fake.admin@university.edu\",\n    \"password\": \"Admin@2026\",\n    \"role\": \"admin\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Test that admin role cannot be created via API"
+					},
+					"response": []
+				},
+				{
+					"name": "Weak Password Rejected",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Weak password rejected', function() {",
+									"    pm.expect(pm.response.code).to.eql(400);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Test User\",\n    \"email\": \"test@university.edu\",\n    \"password\": \"weak\",\n    \"role\": \"student\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Test password validation (must be strong)"
+					},
+					"response": []
+				},
+				{
+					"name": "Invalid Email Rejected",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Invalid email rejected', function() {",
+									"    pm.expect(pm.response.code).to.eql(400);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{ADMIN_TOKEN}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Test User\",\n    \"email\": \"invalid-email\",\n    \"password\": \"Strong@2026\",\n    \"role\": \"student\"\n}"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Test email format validation"
+					},
+					"response": []
+				},
+				{
+					"name": "Student Cannot Access Admin Routes",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Student access denied', function() {",
+									"    pm.expect(pm.response.code).to.eql(403);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{STUDENT_TOKEN}}",
+								"description": "Use student token (not admin)"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/api/admin/users",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Test that students cannot access admin endpoints"
+					},
+					"response": []
+				},
+				{
+					"name": "Inactive User Cannot Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Inactive user login blocked', function() {",
+									"    pm.expect(pm.response.code).to.eql(403);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"john.doe@university.edu\",\n    \"password\": \"Student@2026\"\n}",
+							"description": "Try to login with deactivated account"
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/api/auth/login",
+							"host": ["{{BASE_URL}}"],
+							"path": ["api", "auth", "login"]
+						},
+						"description": "Test that inactive users cannot login (first deactivate a user)"
+					},
+					"response": []
+				}
+			],
+			"description": "Security validation and edge case tests"
+		}
+	],
+	"variable": [
+		{
+			"key": "BASE_URL",
+			"value": "http://localhost:5000",
+			"type": "string"
+		},
+		{
+			"key": "ADMIN_TOKEN",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "STUDENT_ID",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "FACULTY_ID",
+			"value": "",
+			"type": "string"
+		}
+	]
+}

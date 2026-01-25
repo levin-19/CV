@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CourseVault</title>
+    <link rel="stylesheet" href="css/student-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🎓 CourseVault</h1>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="dashboard.html" class="active">Dashboard</a></li>
+            <li id="notesLink"><a href="notes.html">Notes</a></li>
+            <li id="assignmentsLink"><a href="assignments.html">Assignments</a></li>
+            <li id="resourcesLink"><a href="resources.html">Resources</a></li>
+            <li id="examsLink"><a href="exams.html">Exams</a></li>
+            <li><a href="faculty.html">Faculty</a></li>
+            <li id="adminLink" style="display: none;"><a href="admin-faculty.html">Admin</a></li>
+            <li id="facultyDashLink" style="display: none;"><a href="faculty-dashboard.html">My Profile</a></li>
+        </ul>
+        <div class="nav-user">
+            <span id="user-name">Loading...</span>
+            <button id="logout-btn" class="btn btn-secondary">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <h2 id="dashboard-title">Welcome to Your Dashboard</h2>
+            <p class="subtitle" id="dashboard-subtitle">Loading...</p>
+
+            <!-- Dashboard Content (Dynamic based on role) -->
+            <div id="dashboard-content"></div>
+        </div>
+    </main>
+
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>

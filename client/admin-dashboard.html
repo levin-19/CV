@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CourseVault</title>
+    <link rel="stylesheet" href="css/admin-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-brand"><i class="fas fa-shield-alt"></i><span>CourseVault Admin</span></div>
+        <ul class="nav-links">
+            <li><a href="admin-dashboard.html" class="active"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
+            </li>
+            <li><a href="admin-users.html"><i class="fas fa-users"></i>User Management</a></li>
+            <li><a href="admin-faculty.html"><i class="fas fa-chalkboard-teacher"></i>Faculty Management</a>
+            </li>
+            <li><a href="admin-courses.html"><i class="fas fa-book"></i>Courses</a></li>
+            <li><a href="admin-enrollments.html"><i class="fas fa-user-check"></i>Enrollments</a></li>
+        </ul>
+        <div class="nav-actions"><span class="user-name" id="userName">Admin</span><button class="btn btn-logout"
+                onclick="logout()"><i class="fas fa-sign-out-alt"></i>Logout </button>
+        </div>
+    </nav>
+    <main class="container">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-shield-alt"></i>Super Admin Dashboard</h1>
+                <p>System authority and management control center</p>
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #eef2ff; color: #4f46e5;"><i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalUsers">0</h3>
+                    <p>Total Users</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #dbeafe; color: #3b82f6;"><i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalStudents">0</h3>
+                    <p>Students</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #fef3c7; color: #d97706;"><i
+                        class="fas fa-chalkboard-teacher"></i></div>
+                <div class="stat-info">
+                    <h3 id="totalFaculty">0</h3>
+                    <p>Faculty</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #dcfce7; color: #16a34a;"><i class="fas fa-user-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="activeUsers">0</h3>
+                    <p>Active Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="admin-profile-card">
+            <div class="profile-header">
+                <h2><i class="fas fa-user-shield"></i>Admin Profile</h2><button class="btn btn-secondary"
+                    onclick="openProfileModal()"><i class="fas fa-edit"></i>Edit Profile </button>
+            </div>
+            <div class="profile-content" id="profileContent">
+                <div class="loading-container">
+                    <div class="spinner"></div>
+                    <p>Loading profile...</p>
+                </div>
+            </div>
+        </div>
+        <div class="quick-actions-section">
+            <h2><i class="fas fa-bolt"></i>Quick Actions</h2>
+            <div class="quick-actions-grid"><a href="admin-users.html?action=create-student" class="action-card">
+                    <div class="action-icon" style="background: #dbeafe; color: #3b82f6;"><i
+                            class="fas fa-user-plus"></i></div>
+                    <h3>Create Student</h3>
+                    <p>Add new student account</p>
+                </a><a href="admin-users.html?action=create-faculty" class="action-card">
+                    <div class="action-icon" style="background: #fef3c7; color: #d97706;"><i
+                            class="fas fa-user-tie"></i></div>
+                    <h3>Create Faculty</h3>
+                    <p>Add new faculty member</p>
+                </a><a href="admin-users.html" class="action-card">
+                    <div class="action-icon" style="background: #eef2ff; color: #4f46e5;"><i
+                            class="fas fa-users-cog"></i></div>
+                    <h3>Manage Users</h3>
+                    <p>View and edit all users</p>
+                </a><a href="admin-faculty.html" class="action-card">
+                    <div class="action-icon" style="background: #fce7f3; color: #ec4899;"><i class="fas fa-id-card"></i>
+                    </div>
+                    <h3>Manage Faculty</h3>
+                    <p>Faculty profiles & status</p>
+                </a></div>
+        </div>
+        <div class="system-info-section">
+            <h2><i class="fas fa-info-circle"></i>System Information</h2>
+            <div class="system-info-grid">
+                <div class="info-card">
+                    <h3>Role Hierarchy</h3>
+                    <ul class="hierarchy-list">
+                        <li><i class="fas fa-shield-alt"></i><strong>Admin</strong>-
+                            Super Admin (Full system access)</li>
+                        <li><i class="fas fa-chalkboard-teacher"></i><strong>Faculty</strong>-
+                            Manage own profile & content</li>
+                        <li><i class="fas fa-user-graduate"></i><strong>Student</strong>-
+                            View & submit content</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>Security Notes</h3>
+                    <ul class="security-list">
+                        <li><i class="fas fa-check-circle"></i>Only ONE admin exists
+                        </li>
+                        <li><i class="fas fa-check-circle"></i>Admin creates all users
+                        </li>
+                        <li><i class="fas fa-check-circle"></i>No public admin
+                            registration</li>
+                        <li><i class="fas fa-check-circle"></i>Admin cannot be deleted
+                            via API</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+    <div id="profileModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Admin Profile</h2><button class="close-btn" onclick="closeProfileModal()">&times;
+                </button>
+            </div>
+            <form id="profileForm" onsubmit="saveProfile(event)">
+                <div class="form-section">
+                    <div class="form-group"><label for="fullName">Full Name</label><input type="text" id="fullName"
+                            required></div>
+                    <div class="form-group"><label for="contactNumber">Contact Number</label><input type="tel"
+                            id="contactNumber"></div>
+                    <div class="form-group"><label for="department">Department</label><input type="text"
+                            id="department"></div>
+                    <div class="form-group"><label for="designation">Designation</label><input type="text"
+                            id="designation"></div>
+                    <div class="form-group"><label for="bio">Bio</label><textarea id="bio" rows="4"></textarea>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" onclick="logout()" style="margin-right: auto;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="closeProfileModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fas fa-save"></i>Save Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="js/utils.js"></script>
+    <script src="js/admin-dashboard.js"></script>
+</body>
+
+</html>
