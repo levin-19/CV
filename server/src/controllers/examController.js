@@ -63,10 +63,18 @@ const getExam = async (req, res, next) => {
 /**
  * @desc    Create a new exam routine
  * @route   POST /api/exams
- * @access  Private (Admin only)
+ * @access  Private (Faculty only)
  */
 const createExam = async (req, res, next) => {
     try {
+        // Only faculty can create exams
+        if (req.user.role !== 'faculty') {
+            return res.status(403).json({
+                success: false,
+                message: 'Only faculty members can create exams'
+            });
+        }
+
         req.body.createdBy = req.user.id;
 
         const exam = await Exam.create(req.body);
@@ -85,10 +93,18 @@ const createExam = async (req, res, next) => {
 /**
  * @desc    Update an exam routine
  * @route   PUT /api/exams/:id
- * @access  Private (Admin only)
+ * @access  Private (Faculty only)
  */
 const updateExam = async (req, res, next) => {
     try {
+        // Only faculty can update exams
+        if (req.user.role !== 'faculty') {
+            return res.status(403).json({
+                success: false,
+                message: 'Only faculty members can update exams'
+            });
+        }
+
         let exam = await Exam.findById(req.params.id);
 
         if (!exam) {
@@ -118,10 +134,18 @@ const updateExam = async (req, res, next) => {
 /**
  * @desc    Delete an exam routine
  * @route   DELETE /api/exams/:id
- * @access  Private (Admin only)
+ * @access  Private (Faculty only)
  */
 const deleteExam = async (req, res, next) => {
     try {
+        // Only faculty can delete exams
+        if (req.user.role !== 'faculty') {
+            return res.status(403).json({
+                success: false,
+                message: 'Only faculty members can delete exams'
+            });
+        }
+
         const exam = await Exam.findById(req.params.id);
 
         if (!exam) {

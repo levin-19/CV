@@ -74,10 +74,18 @@ const getAssignment = async (req, res, next) => {
 /**
  * @desc    Create a new assignment
  * @route   POST /api/assignments
- * @access  Private
+ * @access  Private (Faculty only)
  */
 const createAssignment = async (req, res, next) => {
     try {
+        // Only faculty can create assignments
+        if (req.user.role !== 'faculty') {
+            return res.status(403).json({
+                success: false,
+                message: 'Only faculty members can create assignments'
+            });
+        }
+
         req.body.user = req.user.id;
 
         const assignment = await Assignment.create(req.body);
@@ -96,10 +104,18 @@ const createAssignment = async (req, res, next) => {
 /**
  * @desc    Update an assignment
  * @route   PUT /api/assignments/:id
- * @access  Private
+ * @access  Private (Faculty only)
  */
 const updateAssignment = async (req, res, next) => {
     try {
+        // Only faculty can update assignments
+        if (req.user.role !== 'faculty') {
+            return res.status(403).json({
+                success: false,
+                message: 'Only faculty members can update assignments'
+            });
+        }
+
         let assignment = await Assignment.findById(req.params.id);
 
         if (!assignment) {
@@ -137,10 +153,18 @@ const updateAssignment = async (req, res, next) => {
 /**
  * @desc    Delete an assignment
  * @route   DELETE /api/assignments/:id
- * @access  Private
+ * @access  Private (Faculty only)
  */
 const deleteAssignment = async (req, res, next) => {
     try {
+        // Only faculty can delete assignments
+        if (req.user.role !== 'faculty') {
+            return res.status(403).json({
+                success: false,
+                message: 'Only faculty members can delete assignments'
+            });
+        }
+
         const assignment = await Assignment.findById(req.params.id);
 
         if (!assignment) {
