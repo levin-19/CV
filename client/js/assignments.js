@@ -1,5 +1,3 @@
-// API Configuration
-const API_URL = 'http://localhost:5000/api';
 
 // Check authentication
 const token = localStorage.getItem('token');
@@ -30,18 +28,14 @@ if (dashboardLink) {
 document.getElementById('user-name').textContent = user.name || 'User';
 
 // Handle logout
-document.getElementById('logout-btn').addEventListener('click', () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = 'index.html';
-});
+document.getElementById('logout-btn').addEventListener('click', logout);
 
 // Get elements
 const createAssignmentBtn = document.getElementById('create-assignment-btn');
 const assignmentModal = document.getElementById('assignment-modal');
 const assignmentForm = document.getElementById('assignment-form');
 const cancelBtn = document.getElementById('cancel-btn');
-const closeBtn = document.querySelector('.close');
+const closeBtn = assignmentModal.querySelector('.close-btn');
 const assignmentsAlert = document.getElementById('assignments-alert');
 const assignmentsList = document.getElementById('assignments-list');
 const tabs = document.querySelectorAll('.tab');
@@ -58,6 +52,7 @@ createAssignmentBtn.addEventListener('click', () => {
     currentAssignmentId = null;
     document.getElementById('modal-title').textContent = 'Create Assignment';
     assignmentForm.reset();
+    setCourseField('', false);
     assignmentModal.classList.remove('hidden');
 });
 
@@ -125,42 +120,65 @@ function displayAssignments(assignments) {
     
     assignmentsList.innerHTML = assignments.map(assignment => {
         const dueDate = new Date(assignment.dueDate);
-        const isOverdue = dueDate < new Date() && assignment.status !== 'submitted' && assignment.status !== 'graded';
+        // Due dates have no time, so work is overdue only once that day is over
+        const isOverdue = dueDate.getTime() + 24 * 60 * 60 * 1000 < Date.now() && !(assignment.isCourseAssignment && userRole === 'faculty') && assignment.status !== 'submitted' && assignment.status !== 'graded';
         
         // Build attachments HTML if any exist
         const attachmentsHtml = assignment.attachments && assignment.attachments.length > 0 
             ? `<div class="assignment-attachments">
                 <strong>📎 Attachments:</strong>
-                ${assignment.attachments.map(att => `
-                    <a href="${API_URL.replace('/api', '')}${att.url}" target="_blank" class="attachment-link">
-                        ${att.filename}
-                    </a>
-                `).join(' | ')}
+                ${attachmentLinks(assignment.attachments)}
             </div>`
             : '';
         
+        const isStudentCourseWork = assignment.isCourseAssignment && userRole === 'student';
+        const isFinished = assignment.status === 'submitted' || assignment.status === 'graded';
+        const id = assignment._id;
+
+        const actions = [];
+        if (assignment.isCourseAssignment && assignment.canManage) {
+            actions.push(`<button class="btn btn-success" onclick="openSubmissions('${id}')">Submissions</button>`);
+        }
+        if (assignment.canManage) {
+            actions.push(`<button class="btn btn-primary" onclick="editAssignment('${id}')">Edit</button>`);
+        }
+        if (!isFinished && (isStudentCourseWork || !assignment.isCourseAssignment)) {
+            actions.push(`<button class="btn btn-success" onclick="submitAssignment('${id}', ${isStudentCourseWork})">${isStudentCourseWork ? 'Submit' : 'Mark as Submitted'}</button>`);
+        }
+        if (assignment.canManage || !isFinished) {
+            actions.push(`<button class="btn btn-secondary" onclick="openUploadModal('${id}')">Upload File</button>`);
+        }
+        if (assignment.canManage) {
+            actions.push(`<button class="btn btn-danger" onclick="deleteAssignment('${id}', ${assignment.isCourseAssignment})">Delete</button>`);
+        }
+        
         return `
-            <div class="assignment-card priority-${assignment.priority}">
+            <div class="assignment-card priority-${escapeHtml(assignment.priority)}">
                 <div class="assignment-header">
-                    <h3>${assignment.title}</h3>
-                    <span class="assignment-status ${assignment.status}">${formatStatus(assignment.status)}</span>
+                    <h3>${escapeHtml(assignment.title)}</h3>
+                    ${assignment.isCourseAssignment && userRole === 'faculty' ? '' : `<span class="assignment-status ${escapeHtml(assignment.status)}">${formatStatus(assignment.status)}</span>`}
                 </div>
-                <p class="assignment-description">${assignment.description || ''}</p>
+                <p class="assignment-description">${escapeHtml(assignment.description)}</p>
                 <div class="assignment-meta">
-                    <span>📚 ${assignment.subject}</span>
+                    ${assignment.course ? `<span>🎓 ${escapeHtml(assignment.course.courseCode)}</span>` : ''}
+                    <span>📚 ${escapeHtml(assignment.subject)}</span>
                     <span>📅 Due: ${dueDate.toLocaleDateString()} ${isOverdue ? '⚠️ Overdue' : ''}</span>
-                    <span>⚡ Priority: ${assignment.priority}</span>
-                    ${assignment.tags && assignment.tags.length > 0 ? `<span>🏷️ ${assignment.tags.join(', ')}</span>` : ''}
+                    <span>⚡ Priority: ${escapeHtml(assignment.priority)}</span>
+                    ${assignment.tags && assignment.tags.length > 0 ? `<span>🏷️ ${escapeHtml(assignment.tags.join(', '))}</span>` : ''}
                 </div>
                 ${attachmentsHtml}
-                <div class="assignment-actions">
-                    <button class="btn btn-primary" onclick="editAssignment('${assignment._id}')">Edit</button>
-                    ${assignment.status !== 'submitted' && assignment.status !== 'graded' ? `
-                        <button class="btn btn-success" onclick="submitAssignment('${assignment._id}')">Mark as Submitted</button>
-                    ` : ''}
-                    <button class="btn btn-secondary" onclick="openUploadModal('${assignment._id}')">Upload File</button>
-                    <button class="btn btn-danger" onclick="deleteAssignment('${assignment._id}')">Delete</button>
-                </div>
+                ${assignment.submissionFiles?.length ? `
+                    <div class="assignment-attachments">
+                        <strong>📤 Your files:</strong> ${attachmentLinks(assignment.submissionFiles)}
+                    </div>
+                ` : ''}
+                ${assignment.isCourseAssignment && assignment.grade ? `
+                    <p class="assignment-grade">
+                        <strong>Grade: ${escapeHtml(assignment.grade)}</strong>
+                        ${assignment.feedback ? `<br>${escapeHtml(assignment.feedback)}` : ''}
+                    </p>
+                ` : ''}
+                ${actions.length ? `<div class="assignment-actions">${actions.join('')}</div>` : ''}
             </div>
         `;
     }).join('');
@@ -168,7 +186,7 @@ function displayAssignments(assignments) {
 
 // Format status text
 function formatStatus(status) {
-    return status.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    return escapeHtml(status).split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 }
 
 // Create or update assignment
@@ -186,6 +204,9 @@ assignmentForm.addEventListener('submit', async (e) => {
     const tags = tagsInput ? tagsInput.split(',').map(tag => tag.trim()).filter(tag => tag) : [];
     
     const assignmentData = { title, description, subject, dueDate, priority, status, tags };
+    if (userRole === 'faculty' && !currentAssignmentId) {
+        assignmentData.course = document.getElementById('assignment-course').value;
+    }
     
     try {
         const url = currentAssignmentId 
@@ -236,7 +257,8 @@ window.editAssignment = async (assignmentId) => {
             document.getElementById('assignment-subject').value = assignment.subject;
             document.getElementById('assignment-dueDate').value = assignment.dueDate.split('T')[0];
             document.getElementById('assignment-priority').value = assignment.priority;
-            document.getElementById('assignment-status').value = assignment.status;
+            document.getElementById('assignment-status').value = assignment.status === 'graded' ? 'submitted' : assignment.status;
+            setCourseField(assignment.course?._id || '', true);
             document.getElementById('assignment-tags').value = assignment.tags ? assignment.tags.join(', ') : '';
             
             assignmentModal.classList.remove('hidden');
@@ -248,8 +270,9 @@ window.editAssignment = async (assignmentId) => {
 };
 
 // Delete assignment
-window.deleteAssignment = async (assignmentId) => {
-    if (!confirm('Are you sure you want to delete this assignment?')) return;
+window.deleteAssignment = async (assignmentId, isCourseAssignment) => {
+    const warning = isCourseAssignment ? ' All student submissions and grades for it will be deleted too.' : '';
+    if (!confirm('Are you sure you want to delete this assignment?' + warning)) return;
     
     try {
         const response = await fetch(`${API_URL}/assignments/${assignmentId}`, {
@@ -272,8 +295,11 @@ window.deleteAssignment = async (assignmentId) => {
 };
 
 // Submit assignment
-window.submitAssignment = async (assignmentId) => {
-    if (!confirm('Mark this assignment as submitted?')) return;
+window.submitAssignment = async (assignmentId, isCourseAssignment) => {
+    const question = isCourseAssignment
+        ? 'Submit this assignment? You cannot add files afterwards.'
+        : 'Mark this assignment as submitted?';
+    if (!confirm(question)) return;
     
     try {
         const response = await fetch(`${API_URL}/assignments/${assignmentId}/submit`, {
@@ -377,5 +403,79 @@ function showAlert(message, type) {
     }, 5000);
 }
 
+// Course choice: faculty only, and fixed once the assignment is posted
+function setCourseField(courseId, locked) {
+    const select = document.getElementById('assignment-course');
+    select.value = courseId;
+    select.disabled = locked;
+    // Course work has one status per student, so the status box applies to personal items only
+    document.getElementById('assignment-status-group').classList.toggle('hidden', Boolean(courseId));
+}
+
+// Submissions and grading (faculty)
+const submissionsModal = document.getElementById('submissions-modal');
+
+window.openSubmissions = async (assignmentId) => {
+    const list = document.getElementById('submissions-list');
+    list.innerHTML = '<p class="loading">Loading submissions...</p>';
+    submissionsModal.classList.remove('hidden');
+    
+    try {
+        const { title, students } = await apiCall(`${API_URL}/assignments/${assignmentId}/submissions`);
+        document.getElementById('submissions-title').textContent = `Submissions: ${title}`;
+        
+        list.innerHTML = students.length === 0
+            ? '<p class="loading">No approved students in this course yet.</p>'
+            : students.map(({ student, status, submittedAt, attachments, grade, feedback }) => `
+                <form class="submission-row" data-student="${escapeHtml(student._id)}">
+                    <div class="submission-head">
+                        <strong>${escapeHtml(student.name)}</strong>
+                        <span class="assignment-status ${escapeHtml(status)}">${formatStatus(status)}</span>
+                    </div>
+                    ${submittedAt ? `<p>Submitted ${escapeHtml(formatDateTime(submittedAt))}</p>` : ''}
+                    ${attachments.length ? `<p>📎 ${attachmentLinks(attachments)}</p>` : ''}
+                    ${status === 'submitted' || status === 'graded' ? `
+                        <div class="submission-grade">
+                            <input name="grade" maxlength="20" placeholder="Grade" aria-label="Grade" value="${escapeHtml(grade)}" required>
+                            <input name="feedback" maxlength="2000" placeholder="Feedback (optional)" aria-label="Feedback" value="${escapeHtml(feedback)}">
+                            <button type="submit" class="btn btn-primary">Save</button>
+                        </div>
+                    ` : ''}
+                </form>
+            `).join('');
+        
+        list.querySelectorAll('form').forEach(form => form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const button = form.querySelector('button');
+            button.disabled = true;
+            try {
+                await apiCall(`${API_URL}/assignments/${assignmentId}/submissions/${form.dataset.student}/grade`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ grade: form.grade.value, feedback: form.feedback.value })
+                });
+                const badge = form.querySelector('.assignment-status');
+                badge.className = 'assignment-status graded';
+                badge.textContent = 'Graded';
+                button.textContent = 'Saved';
+            } catch (error) {
+                button.textContent = 'Save';
+                alert(error.message);
+            }
+            button.disabled = false;
+        }));
+    } catch (error) {
+        list.innerHTML = `<p class="loading">${escapeHtml(error.message)}</p>`;
+    }
+};
+
+document.getElementById('submissions-close').addEventListener('click', () => submissionsModal.classList.add('hidden'));
+
 // Initialize
+if (userRole === 'faculty') {
+    const courseSelect = document.getElementById('assignment-course');
+    document.getElementById('assignment-course-group').classList.remove('hidden');
+    courseSelect.addEventListener('change', () => setCourseField(courseSelect.value, false));
+    loadTaughtCourses(courseSelect).catch(() => showAlert('Could not load your courses', 'error'));
+}
 fetchAssignments();

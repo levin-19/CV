@@ -11,78 +11,60 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-/**
- * Protect routes - Verify JWT token
- * Adds user object to req.user if token is valid
- */
-const protect = async (req, res, next) => {
-    let token;
+const FILE_COOKIE = 'cv_file_access';
 
-    // Check for token in Authorization header
-    if (
-        req.headers.authorization &&
-        req.headers.authorization.startsWith('Bearer')
-    ) {
-        // Get token from header (Bearer <token>)
-        token = req.headers.authorization.split(' ')[1];
-    }
+const readCookie = (req, name) => {
+    const match = (req.headers.cookie || '').split(/;\s*/).find((part) => part.startsWith(`${name}=`));
+    return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
+};
 
-    // Check if token exists
-    if (!token) {
-        return res.status(401).json({
-            success: false,
-            message: 'Not authorized - No token provided'
-        });
-    }
+const bearerToken = (req) => {
+    const [scheme, token] = (req.headers.authorization || '').split(' ');
+    return scheme === 'Bearer' ? token : null;
+};
 
+const authenticate = (getToken) => async (req, res, next) => {
+    const deny = (message) => res.status(401).json({ success: false, message: `Not authorized - ${message}` });
     try {
-        // Verify token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const token = getToken(req);
+        if (!token) return deny('No token provided');
 
-        // Get user from token payload
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+        } catch (error) {
+            return deny(error.name === 'TokenExpiredError' ? 'Token expired' : 'Invalid token');
+        }
+
         const user = await User.findById(decoded.id);
+        if (!user) return deny('User not found');
+        if (!user.isActive) return deny('Account is deactivated');
 
-        if (!user) {
-            return res.status(401).json({
+        // A temporary password only allows choosing a new one
+        const allowed = ['/api/auth/change-password', '/api/auth/me', '/api/auth/logout'];
+        if (user.mustChangePassword && !allowed.includes(req.originalUrl.split('?')[0])) {
+            return res.status(403).json({
                 success: false,
-                message: 'Not authorized - User not found'
+                message: 'Please change your temporary password first',
+                mustChangePassword: true
             });
         }
 
-        if (!user.isActive) {
-            return res.status(401).json({
-                success: false,
-                message: 'Not authorized - Account is deactivated'
-            });
-        }
-
-        // Attach user to request object
         req.user = user;
         next();
-
     } catch (error) {
-        console.error('Auth Middleware Error:', error.message);
-        
-        if (error.name === 'JsonWebTokenError') {
-            return res.status(401).json({
-                success: false,
-                message: 'Not authorized - Invalid token'
-            });
-        }
-
-        if (error.name === 'TokenExpiredError') {
-            return res.status(401).json({
-                success: false,
-                message: 'Not authorized - Token expired'
-            });
-        }
-
-        return res.status(401).json({
-            success: false,
-            message: 'Not authorized'
-        });
+        next(error);
     }
 };
+
+/** Every normal route: the token must be in the Authorization header. */
+const protect = authenticate(bearerToken);
+
+/**
+ * File downloads only. Links and <img> tags cannot send a header, so login also sets
+ * an HttpOnly cookie that the browser sends to /api/files and nowhere else.
+ */
+const protectFile = authenticate((req) => bearerToken(req) || readCookie(req, FILE_COOKIE));
 
 /**
  * Authorize by role - Check if user has required role
@@ -149,7 +131,9 @@ const canViewFaculty = (req, res, next) => {
 };
 
 module.exports = {
+    FILE_COOKIE,
     protect,
+    protectFile,
     authorize,
     isFaculty,
     isAdmin,

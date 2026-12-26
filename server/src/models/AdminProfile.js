@@ -103,9 +103,8 @@ const adminProfileSchema = new mongoose.Schema({
 });
 
 // Update lastActivity on any profile update
-adminProfileSchema.pre('save', function(next) {
+adminProfileSchema.pre('save', function() {
     this.lastActivity = new Date();
-    next();
 });
 
 module.exports = mongoose.model('AdminProfile', adminProfileSchema);

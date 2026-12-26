@@ -1,5 +1,3 @@
-// API Configuration
-const API_URL = 'http://localhost:5000/api';
 
 // Check authentication
 const token = localStorage.getItem('token');
@@ -30,11 +28,7 @@ if (dashboardLink) {
 document.getElementById('user-name').textContent = user.name || 'User';
 
 // Handle logout
-document.getElementById('logout-btn').addEventListener('click', () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = 'index.html';
-});
+document.getElementById('logout-btn').addEventListener('click', logout);
 
 // Get elements
 const createNoteBtn = document.getElementById('create-note-btn');
@@ -141,30 +135,26 @@ function displayNotes(notes) {
         const attachmentsHtml = note.attachments && note.attachments.length > 0 
             ? `<div class="note-attachments">
                 <strong>📎 Attachments:</strong>
-                ${note.attachments.map(att => `
-                    <a href="${API_URL.replace('/api', '')}${att.url}" target="_blank" class="attachment-link">
-                        ${att.filename}
-                    </a>
-                `).join(' | ')}
+                ${attachmentLinks(note.attachments)}
             </div>`
             : '';
         
         return `
             <div class="note-card">
                 <div class="note-header">
-                    <h3>${note.title}</h3>
+                    <h3>${escapeHtml(note.title)}</h3>
                     <button class="note-favorite" onclick="toggleFavorite('${note._id}', ${!note.isFavorite})">
                         ${note.isFavorite ? '⭐' : '☆'}
                     </button>
                 </div>
-                <p class="note-content">${note.content}</p>
+                <p class="note-content">${escapeHtml(note.content)}</p>
                 <div class="note-meta">
-                    <span class="note-category">${note.category}</span>
+                    <span class="note-category">${escapeHtml(note.category)}</span>
                     <span>${new Date(note.createdAt).toLocaleDateString()}</span>
                 </div>
                 ${note.tags && note.tags.length > 0 ? `
                     <div class="note-tags">
-                        ${note.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        ${note.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
                     </div>
                 ` : ''}
                 ${attachmentsHtml}

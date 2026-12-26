@@ -8,6 +8,7 @@ const router = express.Router();
 
 // Import controller methods
 const {
+    changePassword,
     register,
     login,
     getMe,
@@ -78,5 +79,7 @@ router.patch('/user/:id/status', protect, authorize('admin'), updateUserStatus);
 // @desc    Update user details
 // @access  Private/Admin
 router.put('/user/:id', protect, authorize('admin'), updateUser);
+
+router.post('/change-password', protect, changePassword);
 
 module.exports = router;

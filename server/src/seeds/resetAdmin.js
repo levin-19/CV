@@ -1,56 +1,31 @@
 /**
- * Reset Admin Script
- * Deletes existing admin and creates a new one
+ * Replaces the admin account, for example after losing its password.
+ * Usage: set ADMIN_EMAIL and ADMIN_PASSWORD in .env, then: npm run seed:reset-admin
  */
-
-require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
+require('dotenv').config({ path: require('path').join(__dirname, '../../../.env') });
 const mongoose = require('mongoose');
+const connectDB = require('../config/db');
 const User = require('../models/User');
 const AdminProfile = require('../models/AdminProfile');
+const { hashPassword } = require('../utils/passwordHelper');
 
-const resetAdmin = async () => {
-    try {
-        // Connect to MongoDB
-        await mongoose.connect(process.env.MONGO_URI);
-        console.log('✅ MongoDB Connected\n');
-
-        console.log('🔄 Resetting Admin Account...\n');
-        console.log('═══════════════════════════════════════\n');
-
-        // Delete existing admin user
-        const deletedUser = await User.deleteMany({ role: 'admin' });
-        console.log(`🗑️  Deleted ${deletedUser.deletedCount} admin user(s)`);
-
-        // Delete existing admin profiles
-        const deletedProfiles = await AdminProfile.deleteMany({});
-        console.log(`🗑️  Deleted ${deletedProfiles.deletedCount} admin profile(s)\n`);
-
-        // Create new admin
-        const admin = await User.create({
-            name: 'Admin User',
-            email: 'admin@coursevault.edu',
-            password: 'Admin@2026Secure!',
-            role: 'admin',
-            isActive: true
-        });
-
-        console.log('✅ New Admin Created Successfully!\n');
-        console.log('═══════════════════════════════════════\n');
-        console.log('📧 Email: admin@coursevault.edu');
-        console.log('🔑 Password: Admin@2026Secure!');
-        console.log('🛡️  Role: Super Admin\n');
-        console.log('⚠️  IMPORTANT: Change password after first login\n');
-
-        // Close connection
-        await mongoose.connection.close();
-        console.log('🔌 Database connection closed');
-        process.exit(0);
-
-    } catch (error) {
-        console.error('❌ Error:', error.message);
-        await mongoose.connection.close();
-        process.exit(1);
+const run = async () => {
+    const { ADMIN_EMAIL: email = 'admin@coursevault.edu', ADMIN_PASSWORD: password } = process.env;
+    if (!password || password.length < 12) {
+        throw new Error('Set ADMIN_PASSWORD (12 or more characters) in .env first.');
     }
+    await connectDB();
+
+    const holder = await User.findOne({ email: email.toLowerCase() });
+    if (holder && holder.role !== 'admin') throw new Error(`${email} already belongs to a ${holder.role} account.`);
+
+    const hashed = await hashPassword(password);
+    await User.deleteMany({ role: 'admin' });
+    await AdminProfile.deleteMany({});
+    await User.create({ name: 'System Administrator', email, password: hashed, role: 'admin', profileCompleted: true });
+    console.log(`Admin account reset. Log in as ${email} with ADMIN_PASSWORD.`);
 };
 
-resetAdmin();
+run()
+    .catch((error) => { console.error(error.message); process.exitCode = 1; })
+    .finally(() => mongoose.disconnect());

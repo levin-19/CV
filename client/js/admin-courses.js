@@ -154,13 +154,13 @@ function displayCourses(courses) {
             </div>
 
             <div class="course-actions">
-                <button class="btn btn-sm btn-secondary" onclick="editCourse('${escapeHtml(course._id)}')">
+                <button class="btn btn-sm btn-secondary" onclick="editCourse(${jsArg(course._id)})">
                     <i class="fas fa-edit"></i> Edit
                 </button>
-                <button class="btn btn-sm btn-info" onclick="viewEnrollments('${escapeHtml(course._id)}')">
+                <button class="btn btn-sm btn-info" onclick="viewEnrollments(${jsArg(course._id)})">
                     <i class="fas fa-user-check"></i> Enrollments
                 </button>
-                <button class="btn btn-sm btn-danger" onclick="deleteCourse('${escapeHtml(course._id)}')">
+                <button class="btn btn-sm btn-danger" onclick="deleteCourse(${jsArg(course._id)})">
                     <i class="fas fa-trash"></i> Delete
                 </button>
             </div>

@@ -1,5 +1,3 @@
-// API Configuration
-const API_URL = 'http://localhost:5000/api';
 
 // Get elements
 const loginForm = document.getElementById('login-form');
@@ -57,6 +55,10 @@ loginForm.addEventListener('submit', async (e) => {
             
             // Role-based redirect
             setTimeout(() => {
+                if (data.data.user.mustChangePassword) {
+                    window.location.href = 'change-password.html';
+                    return;
+                }
                 const userRole = data.data.user.role;
                 if (userRole === 'admin') {
                     window.location.href = 'admin-dashboard.html';
@@ -108,7 +110,7 @@ registerForm.addEventListener('submit', async (e) => {
         } else {
             // Handle validation errors
             if (data.errors && Array.isArray(data.errors)) {
-                const errorMessages = data.errors.map(err => err.msg).join(', ');
+                const errorMessages = data.errors.map(err => err.message).join(', ');
                 showAlert(registerAlert, errorMessages, 'error');
             } else {
                 showAlert(registerAlert, data.message || 'Registration failed', 'error');
@@ -137,7 +139,9 @@ if (localStorage.getItem('token')) {
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     const userRole = user.role;
     
-    if (userRole === 'admin') {
+    if (user.mustChangePassword) {
+        window.location.href = 'change-password.html';
+    } else if (userRole === 'admin') {
         window.location.href = 'admin-dashboard.html';
     } else if (userRole === 'faculty') {
         window.location.href = 'faculty-dashboard.html';

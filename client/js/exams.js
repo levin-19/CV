@@ -1,5 +1,3 @@
-// API Configuration
-const API_URL = 'http://localhost:5000/api';
 
 // Check authentication
 const token = localStorage.getItem('token');
@@ -30,11 +28,7 @@ if (dashboardLink) {
 document.getElementById('user-name').textContent = user.name || 'User';
 
 // Handle logout
-document.getElementById('logout-btn').addEventListener('click', () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = 'index.html';
-});
+document.getElementById('logout-btn').addEventListener('click', logout);
 
 // Get elements
 const createExamBtn = document.getElementById('create-exam-btn');
@@ -100,7 +94,7 @@ async function fetchExams() {
 // Display exams grouped by subject/course
 function displayExams(exams) {
     if (!exams || exams.length === 0) {
-        examsList.innerHTML = '<p class="loading">No exams scheduled. Add your first exam!</p>';
+        examsList.innerHTML = `<p class="loading">No exams scheduled${userRole === 'faculty' ? '. Add your first exam!' : ' yet.'}</p>`;
         return;
     }
     
@@ -140,35 +134,35 @@ function displayExams(exams) {
         return `
             <div class="exam-card">
                 <div class="exam-header">
-                    <h3>📘 ${exam.subject}</h3>
+                    <h3>📘 ${escapeHtml(exam.subject)}</h3>
                     <span class="exam-badge ${badge}">${badgeText}</span>
-                    <span class="exam-type-badge">${exam.examType || 'other'}</span>
+                    <span class="exam-type-badge">${escapeHtml(exam.examType || 'other')}</span>
                 </div>
                 <div class="exam-details">
                     <div class="exam-detail">
                         <strong>Date:</strong> ${examDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                     </div>
                     <div class="exam-detail">
-                        <strong>Time:</strong> ${exam.time}
+                        <strong>Time:</strong> ${escapeHtml(exam.time)}
                     </div>
                     <div class="exam-detail">
-                        <strong>Duration:</strong> ${exam.duration} minutes
+                        <strong>Duration:</strong> ${escapeHtml(exam.duration)} minutes
                     </div>
                     <div class="exam-detail">
-                        <strong>Venue:</strong> ${exam.venue}
+                        <strong>Venue:</strong> ${escapeHtml(exam.venue)}
                     </div>
                 </div>
                 ${exam.syllabus ? `
                     <div class="exam-syllabus">
-                        <strong>Syllabus:</strong> ${exam.syllabus}
+                        <strong>Syllabus:</strong> ${escapeHtml(exam.syllabus)}
                     </div>
                 ` : ''}
                 ${exam.instructions ? `
                     <p style="margin-top: 1rem; color: var(--text-secondary);">
-                        <strong>Instructions:</strong> ${exam.instructions}
+                        <strong>Instructions:</strong> ${escapeHtml(exam.instructions)}
                     </p>
                 ` : ''}
-                ${userRole === 'faculty' ? `
+                ${exam.canManage ? `
                 <div class="exam-actions">
                     <button class="btn btn-primary" onclick="editExam('${exam._id}')">Edit</button>
                     <button class="btn btn-danger" onclick="deleteExam('${exam._id}')">Delete</button>
@@ -180,7 +174,7 @@ function displayExams(exams) {
         
         return `
             <div class="course-section" style="margin-bottom: 2rem;">
-                <h2 class="course-title" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">📚 ${subject}</h2>
+                <h2 class="course-title" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">📚 ${escapeHtml(subject)}</h2>
                 <div class="course-exams">
                     ${examsHtml}
                 </div>
@@ -202,7 +196,9 @@ examForm.addEventListener('submit', async (e) => {
     const syllabus = document.getElementById('exam-syllabus').value;
     const instructions = document.getElementById('exam-instructions').value;
     
-    const examData = { subject, date, time, duration, venue, examType, syllabus, instructions };
+    const course = document.getElementById('exam-course').value;
+    
+    const examData = { subject, course, date, time, duration, venue, examType, syllabus, instructions };
     
     try {
         const url = currentExamId 
@@ -254,6 +250,7 @@ window.editExam = async (examId) => {
             
             document.getElementById('modal-title').textContent = 'Edit Exam';
             document.getElementById('exam-subject').value = exam.subject;
+            document.getElementById('exam-course').value = exam.course || '';
             document.getElementById('exam-date').value = exam.date.split('T')[0];
             document.getElementById('exam-time').value = exam.time;
             document.getElementById('exam-duration').value = exam.duration;
@@ -310,4 +307,7 @@ function showAlert(message, type) {
 }
 
 // Initialize
+if (userRole === 'faculty') {
+    loadTaughtCourses(document.getElementById('exam-course')).catch(() => showAlert('Could not load your courses', 'error'));
+}
 fetchExams();

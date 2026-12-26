@@ -78,14 +78,12 @@ function displayProfile(profile) {
     const profileContent = document.getElementById('profileContent');
     
     // Safely construct photo URL with proper escaping
-    const photoUrl = profile.profileImage 
-        ? `${API_BASE}${escapeHtml(profile.profileImage)}`
-        : 'https://via.placeholder.com/120?text=Admin';
+    const imageUrl = photoUrl(profile.profileImage);
 
     profileContent.innerHTML = `
         <div class="admin-profile-display">
             <div class="profile-avatar">
-                <img src="${photoUrl}" alt="${escapeHtml(profile.fullName)}">
+                <img src="${imageUrl}" alt="${escapeHtml(profile.fullName)}">
                 <label for="imageUpload" class="avatar-upload-btn">
                     <i class="fas fa-camera"></i>
                 </label>
@@ -200,8 +198,8 @@ async function uploadImage(event) {
     }
 
     // Validate file size
-    if (file.size > 5 * 1024 * 1024) {
-        showToast('Image must be less than 5MB', 'error');
+    if (file.size > 4 * 1024 * 1024) {
+        showToast('Image must be less than 4MB', 'error');
         event.target.value = ''; // Reset file input
         return;
     }

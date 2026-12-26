@@ -7,6 +7,21 @@ const User = require('../models/User');
 const { generateToken } = require('../utils/jwtHelper');
 const { hashPassword, comparePassword } = require('../utils/passwordHelper');
 const { logAuth } = require('../utils/activityLogger');
+const limiter = require('../utils/loginLimiter');
+const { FILE_COOKIE } = require('../middleware/authMiddleware');
+const { fail } = require('../utils/request');
+
+const cookieOptions = {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: Boolean(process.env.VERCEL),
+    path: '/api/files'
+};
+
+const startSession = (res, token) => {
+    const { exp } = require('jsonwebtoken').decode(token);
+    res.cookie(FILE_COOKIE, token, { ...cookieOptions, expires: new Date(exp * 1000) });
+};
 
 /**
  * @desc    Register a new user
@@ -36,8 +51,8 @@ const register = async (req, res, next) => {
             password: hashedPassword
         });
 
-        // Generate JWT token
         const token = generateToken(user._id);
+        startSession(res, token);
 
         res.status(201).json({
             success: true,
@@ -67,10 +82,15 @@ const login = async (req, res, next) => {
     try {
         const { email, password } = req.body;
 
+        if (await limiter.isBlocked(email, req.ip)) {
+            return fail(res, 429, 'Too many failed logins. Please wait 15 minutes and try again.');
+        }
+
         // Check if user exists
         const user = await User.findOne({ email }).select('+password');
         if (!user) {
             // Log failed login attempt
+            await limiter.recordFailure(email, req.ip);
             await logAuth.loginFailed(email, req);
             
             return res.status(401).json({
@@ -83,6 +103,7 @@ const login = async (req, res, next) => {
         const isMatch = await comparePassword(password, user.password);
         if (!isMatch) {
             // Log failed login attempt
+            await limiter.recordFailure(email, req.ip);
             await logAuth.loginFailed(email, req);
             
             return res.status(401).json({
@@ -90,6 +111,8 @@ const login = async (req, res, next) => {
                 message: 'Invalid email or password'
             });
         }
+
+        await limiter.recordSuccess(email, req.ip);
 
         // Check if account is active
         if (!user.isActive) {
@@ -106,8 +129,8 @@ const login = async (req, res, next) => {
         // Log successful login
         await logAuth.loginSuccess(user._id, user.role, req);
 
-        // Generate JWT token
         const token = generateToken(user._id);
+        startSession(res, token);
 
         res.status(200).json({
             success: true,
@@ -163,9 +186,7 @@ const getMe = async (req, res, next) => {
  */
 const logout = async (req, res, next) => {
     try {
-        // JWT is stateless, so logout is handled client-side
-        // This endpoint is for any server-side cleanup if needed
-        
+        res.clearCookie(FILE_COOKIE, cookieOptions);
         res.status(200).json({
             success: true,
             message: 'Logged out successfully'
@@ -354,7 +375,46 @@ const updateUser = async (req, res, next) => {
     }
 };
 
+/**
+ * @desc    Change own password (also used to replace a temporary password)
+ * @route   POST /api/auth/change-password
+ * @access  Private
+ */
+const changePassword = async (req, res, next) => {
+    try {
+        const { currentPassword, newPassword } = req.body;
+        if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
+            return fail(res, 400, 'Current and new password are required');
+        }
+        if (newPassword.length < 8 || newPassword.length > 72 || !/\d/.test(newPassword)) {
+            return fail(res, 400, 'New password must be 8 to 72 characters and contain a number');
+        }
+        if (newPassword === currentPassword) {
+            return fail(res, 400, 'New password must be different from the current one');
+        }
+
+        const user = await User.findById(req.user._id).select('+password');
+        if (await limiter.isBlocked(user.email, req.ip)) {
+            return fail(res, 429, 'Too many failed attempts. Please wait 15 minutes and try again.');
+        }
+        if (!(await comparePassword(currentPassword, user.password))) {
+            return fail(res, 400, 'Current password is wrong');
+        }
+        await limiter.recordSuccess(user.email, req.ip);
+
+        user.password = await hashPassword(newPassword);
+        user.mustChangePassword = false;
+        await user.save();
+        await logAuth.passwordChanged(user._id, user.role, req);
+
+        res.json({ success: true, message: 'Password changed successfully' });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
+    changePassword,
     register,
     login,
     getMe,

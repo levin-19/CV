@@ -100,9 +100,7 @@ function renderFacultyTable() {
 
     tbody.innerHTML = facultyList.map(faculty => {
         const profile = faculty.profile;
-        const photoUrl = profile?.profileImage 
-            ? `http://localhost:5000${escapeHtml(profile.profileImage)}`
-            : 'https://via.placeholder.com/50?text=No+Photo';
+        const imageUrl = photoUrl(profile?.profileImage);
 
         const statusBadge = profile 
             ? `<span class="status-badge ${profile.status}">${escapeHtml(profile.status)}</span>`
@@ -115,7 +113,7 @@ function renderFacultyTable() {
         return `
             <tr>
                 <td>
-                    <img src="${photoUrl}" alt="${escapeHtml(faculty.name)}" class="faculty-photo-small">
+                    <img src="${imageUrl}" alt="${escapeHtml(faculty.name)}" class="faculty-photo-small">
                 </td>
                 <td><strong>${escapeHtml(faculty.name)}</strong></td>
                 <td>${escapeHtml(faculty.email)}</td>
@@ -124,24 +122,24 @@ function renderFacultyTable() {
                 <td>${statusBadge}</td>
                 <td>${profileBadge}</td>
                 <td class="action-buttons">
-                    <button class="btn-icon-small btn-edit" onclick="editUser('${escapeHtml(faculty._id)}')" title="Edit User">
+                    <button class="btn-icon-small btn-edit" onclick="editUser(${jsArg(faculty._id)})" title="Edit User">
                         <i class="fas fa-user-edit"></i>
                     </button>
                     ${faculty.hasProfile ? `
-                        <button class="btn-icon-small btn-info" onclick="editProfile('${escapeHtml(faculty._id)}')" title="Edit Profile">
+                        <button class="btn-icon-small btn-info" onclick="editProfile(${jsArg(faculty._id)})" title="Edit Profile">
                             <i class="fas fa-id-card"></i>
                         </button>
                         <button class="btn-icon-small ${profile.status === 'active' ? 'btn-warning' : 'btn-success'}" 
-                                onclick="toggleStatus('${escapeHtml(faculty._id)}', '${escapeHtml(profile.status)}')" 
+                                onclick="toggleStatus(${jsArg(faculty._id)}, ${jsArg(profile.status)})" 
                                 title="${profile.status === 'active' ? 'Deactivate' : 'Activate'}">
                             <i class="fas fa-${profile.status === 'active' ? 'ban' : 'check'}"></i>
                         </button>
                     ` : `
-                        <button class="btn-icon-small btn-primary" onclick="createProfile('${escapeHtml(faculty._id)}')" title="Create Profile">
+                        <button class="btn-icon-small btn-primary" onclick="createProfile(${jsArg(faculty._id)})" title="Create Profile">
                             <i class="fas fa-plus"></i>
                         </button>
                     `}
-                    <button class="btn-icon-small btn-danger" onclick="deleteUser('${escapeHtml(faculty._id)}', '${escapeHtml(faculty.name)}')" title="Delete">
+                    <button class="btn-icon-small btn-danger" onclick="deleteUser(${jsArg(faculty._id)}, ${jsArg(faculty.name)})" title="Delete">
                         <i class="fas fa-trash"></i>
                     </button>
                 </td>

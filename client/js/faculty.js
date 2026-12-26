@@ -9,8 +9,6 @@
  * Role is extracted from JWT token stored in localStorage
  */
 
-// API Configuration
-const API_URL = 'http://localhost:5000/api';
 
 // State variables
 let currentPage = 1;
@@ -86,10 +84,7 @@ function setupEventListeners() {
     document.getElementById('designation-filter').addEventListener('change', loadFaculty);
     
     // Add faculty button (admin only)
-    document.getElementById('add-faculty-btn')?.addEventListener('click', openAddModal);
-    
-    // Faculty form submission
-    document.getElementById('faculty-form').addEventListener('submit', handleFacultySubmit);
+    document.getElementById('add-faculty-btn')?.addEventListener('click', () => { window.location.href = 'admin-faculty.html'; });
     
     // Pagination
     document.getElementById('prev-page').addEventListener('click', () => changePage(-1));
@@ -120,6 +115,11 @@ function getAuthHeader() {
     };
 }
 
+/** The page was written for an older data shape; map current profiles onto it */
+function normalize(profile) {
+    return { ...profile, email: profile.universityEmail, isActive: profile.status === 'active' };
+}
+
 /**
  * Load faculty list from API
  */
@@ -146,12 +146,12 @@ async function loadFaculty() {
             throw new Error(data.message || 'Failed to load faculty');
         }
         
-        renderFacultyGrid(data.data);
+        renderFacultyGrid(data.data.map(normalize));
         updatePagination(data.page, data.pages, data.total);
         
     } catch (error) {
         console.error('Error loading faculty:', error);
-        grid.innerHTML = `<p class="error-message">Error: ${error.message}</p>`;
+        grid.innerHTML = `<p class="error-message">Error: ${escapeHtml(error.message)}</p>`;
     }
 }
 
@@ -185,12 +185,12 @@ async function handleSearch() {
             throw new Error(data.message || 'Search failed');
         }
         
-        renderFacultyGrid(data.data);
+        renderFacultyGrid(data.data.map(normalize));
         document.getElementById('pagination').classList.add('hidden');
         
     } catch (error) {
         console.error('Search error:', error);
-        grid.innerHTML = `<p class="error-message">Error: ${error.message}</p>`;
+        grid.innerHTML = `<p class="error-message">Error: ${escapeHtml(error.message)}</p>`;
     }
 }
 
@@ -199,7 +199,7 @@ async function handleSearch() {
  */
 async function getFacultyDetails(id) {
     try {
-        const response = await fetch(`${API_URL}/faculty/${id}`, {
+        const response = await fetch(`${API_URL}/faculty/profile/${id}`, {
             method: 'GET',
             headers: getAuthHeader()
         });
@@ -210,59 +210,13 @@ async function getFacultyDetails(id) {
             throw new Error(data.message || 'Failed to load faculty details');
         }
         
-        return data.data;
+        return normalize(data.data);
         
     } catch (error) {
         console.error('Error getting faculty details:', error);
         showToast(error.message, 'error');
         return null;
     }
-}
-
-/**
- * Create new faculty (Admin only)
- */
-async function createFaculty(formData) {
-    const token = localStorage.getItem('token');
-    
-    const response = await fetch(`${API_URL}/faculty`, {
-        method: 'POST',
-        headers: {
-            'Authorization': `Bearer ${token}`
-        },
-        body: formData
-    });
-    
-    const data = await response.json();
-    
-    if (!response.ok) {
-        throw new Error(data.message || 'Failed to create faculty');
-    }
-    
-    return data;
-}
-
-/**
- * Update faculty (Admin only)
- */
-async function updateFaculty(id, formData) {
-    const token = localStorage.getItem('token');
-    
-    const response = await fetch(`${API_URL}/faculty/${id}`, {
-        method: 'PUT',
-        headers: {
-            'Authorization': `Bearer ${token}`
-        },
-        body: formData
-    });
-    
-    const data = await response.json();
-    
-    if (!response.ok) {
-        throw new Error(data.message || 'Failed to update faculty');
-    }
-    
-    return data;
 }
 
 /**
@@ -278,25 +232,6 @@ async function deleteFaculty(id) {
     
     if (!response.ok) {
         throw new Error(data.message || 'Failed to delete faculty');
-    }
-    
-    return data;
-}
-
-/**
- * Update faculty status (Admin only)
- */
-async function updateFacultyStatus(id, isActive) {
-    const response = await fetch(`${API_URL}/faculty/${id}/status`, {
-        method: 'PATCH',
-        headers: getAuthHeader(),
-        body: JSON.stringify({ isActive })
-    });
-    
-    const data = await response.json();
-    
-    if (!response.ok) {
-        throw new Error(data.message || 'Failed to update status');
     }
     
     return data;
@@ -320,38 +255,27 @@ function renderFacultyGrid(facultyList) {
     grid.innerHTML = facultyList.map(faculty => `
         <div class="faculty-card" data-id="${faculty._id}">
             <div class="faculty-photo">
-                <img src="${getPhotoUrl(faculty.profilePhoto)}" 
-                     alt="${faculty.fullName}"
-                     onerror="this.src='https://via.placeholder.com/150?text=No+Photo'">
+                <img src="${photoUrl(faculty.profileImage)}" 
+                     alt="${escapeHtml(faculty.fullName)}">
                 ${!faculty.isActive ? '<span class="status-badge inactive">Inactive</span>' : ''}
             </div>
             <div class="faculty-info">
-                <h3 class="faculty-name">${faculty.fullName}</h3>
-                <span class="designation-badge">${faculty.designation}</span>
-                <p class="department"><strong>Dept:</strong> ${faculty.department}</p>
-                <p class="email"><a href="mailto:${faculty.email}">${faculty.email}</a></p>
+                <h3 class="faculty-name">${escapeHtml(faculty.fullName)}</h3>
+                <span class="designation-badge">${escapeHtml(faculty.designation)}</span>
+                <p class="department"><strong>Dept:</strong> ${escapeHtml(faculty.department)}</p>
+                <p class="email"><a href="mailto:${escapeHtml(faculty.email)}">${escapeHtml(faculty.email)}</a></p>
                 ${faculty.coursesTaught && faculty.coursesTaught.length > 0 ? 
-                    `<p class="courses"><strong>Courses:</strong> ${faculty.coursesTaught.slice(0, 3).join(', ')}${faculty.coursesTaught.length > 3 ? '...' : ''}</p>` : ''}
+                    `<p class="courses"><strong>Courses:</strong> ${escapeHtml(faculty.coursesTaught.slice(0, 3).join(', '))}${faculty.coursesTaught.length > 3 ? '...' : ''}</p>` : ''}
             </div>
             <div class="faculty-actions">
                 <button class="btn btn-primary btn-sm" onclick="viewFaculty('${faculty._id}')">View Details</button>
                 ${currentUser.role === 'admin' ? `
-                    <button class="btn btn-secondary btn-sm" onclick="editFaculty('${faculty._id}')">Edit</button>
-                    <button class="btn btn-danger btn-sm" onclick="confirmDelete('${faculty._id}', '${faculty.fullName}')">Delete</button>
+                    <button class="btn btn-secondary btn-sm" onclick="window.location.href='admin-faculty.html'">Edit</button>
+                    <button class="btn btn-danger btn-sm" onclick="confirmDelete('${faculty._id}', ${jsArg(faculty.fullName)})">Delete</button>
                 ` : ''}
             </div>
         </div>
     `).join('');
-}
-
-/**
- * Get photo URL
- */
-function getPhotoUrl(photo) {
-    if (!photo || photo === 'default-faculty.png') {
-        return 'https://via.placeholder.com/150?text=Faculty';
-    }
-    return `http://localhost:5000/uploads/faculty/${photo}`;
 }
 
 /**
@@ -402,55 +326,54 @@ async function viewFaculty(id) {
     details.innerHTML = `
         <div class="faculty-detail-view">
             <div class="detail-header">
-                <img src="${getPhotoUrl(faculty.profilePhoto)}" 
-                     alt="${faculty.fullName}" 
-                     class="detail-photo"
-                     onerror="this.src='https://via.placeholder.com/200?text=No+Photo'">
+                <img src="${photoUrl(faculty.profileImage)}" 
+                     alt="${escapeHtml(faculty.fullName)}" 
+                     class="detail-photo">
                 <div class="detail-title">
-                    <h2>${faculty.fullName}</h2>
-                    <span class="designation-badge large">${faculty.designation}</span>
+                    <h2>${escapeHtml(faculty.fullName)}</h2>
+                    <span class="designation-badge large">${escapeHtml(faculty.designation)}</span>
                     ${!faculty.isActive ? '<span class="status-badge inactive">Inactive</span>' : '<span class="status-badge active">Active</span>'}
                 </div>
             </div>
             <div class="detail-body">
                 <div class="detail-row">
                     <strong>Department:</strong>
-                    <span>${faculty.department}</span>
+                    <span>${escapeHtml(faculty.department)}</span>
                 </div>
                 <div class="detail-row">
                     <strong>Email:</strong>
-                    <a href="mailto:${faculty.email}">${faculty.email}</a>
+                    <a href="mailto:${escapeHtml(faculty.email)}">${escapeHtml(faculty.email)}</a>
                 </div>
                 ${faculty.phone ? `
                     <div class="detail-row">
                         <strong>Phone:</strong>
-                        <span>${faculty.phone}</span>
+                        <span>${escapeHtml(faculty.phone)}</span>
                     </div>
                 ` : ''}
                 ${faculty.officeLocation ? `
                     <div class="detail-row">
                         <strong>Office:</strong>
-                        <span>${faculty.officeLocation}</span>
+                        <span>${escapeHtml(faculty.officeLocation)}</span>
                     </div>
                 ` : ''}
                 ${faculty.officeHours ? `
                     <div class="detail-row">
                         <strong>Office Hours:</strong>
-                        <span>${faculty.officeHours}</span>
+                        <span>${escapeHtml(faculty.officeHours)}</span>
                     </div>
                 ` : ''}
                 ${faculty.coursesTaught && faculty.coursesTaught.length > 0 ? `
                     <div class="detail-row">
                         <strong>Courses Taught:</strong>
                         <div class="courses-list">
-                            ${faculty.coursesTaught.map(course => `<span class="course-tag">${course}</span>`).join('')}
+                            ${faculty.coursesTaught.map(course => `<span class="course-tag">${escapeHtml(course)}</span>`).join('')}
                         </div>
                     </div>
                 ` : ''}
                 ${faculty.bio ? `
                     <div class="detail-row bio">
                         <strong>About:</strong>
-                        <p>${faculty.bio}</p>
+                        <p>${escapeHtml(faculty.bio)}</p>
                     </div>
                 ` : ''}
             </div>
@@ -465,116 +388,6 @@ async function viewFaculty(id) {
  */
 function closeModal() {
     document.getElementById('faculty-modal').classList.add('hidden');
-}
-
-/**
- * Open add faculty modal (Admin only)
- */
-function openAddModal() {
-    const form = document.getElementById('faculty-form');
-    form.reset();
-    document.getElementById('faculty-id').value = '';
-    document.getElementById('form-modal-title').textContent = 'Add New Faculty';
-    document.getElementById('submit-btn').textContent = 'Add Faculty';
-    document.getElementById('status-group').classList.add('hidden');
-    document.getElementById('faculty-form-modal').classList.remove('hidden');
-}
-
-/**
- * Edit faculty (Admin only)
- */
-async function editFaculty(id) {
-    const faculty = await getFacultyDetails(id);
-    if (!faculty) return;
-    
-    document.getElementById('faculty-id').value = faculty._id;
-    document.getElementById('fullName').value = faculty.fullName;
-    document.getElementById('designation').value = faculty.designation;
-    document.getElementById('department').value = faculty.department;
-    document.getElementById('email').value = faculty.email;
-    document.getElementById('phone').value = faculty.phone || '';
-    document.getElementById('officeLocation').value = faculty.officeLocation || '';
-    document.getElementById('officeHours').value = faculty.officeHours || '';
-    document.getElementById('coursesTaught').value = faculty.coursesTaught ? faculty.coursesTaught.join(', ') : '';
-    document.getElementById('bio').value = faculty.bio || '';
-    document.getElementById('isActive').checked = faculty.isActive;
-    
-    document.getElementById('form-modal-title').textContent = 'Edit Faculty';
-    document.getElementById('submit-btn').textContent = 'Update Faculty';
-    document.getElementById('status-group').classList.remove('hidden');
-    document.getElementById('faculty-form-modal').classList.remove('hidden');
-}
-
-/**
- * Close form modal
- */
-function closeFormModal() {
-    document.getElementById('faculty-form-modal').classList.add('hidden');
-}
-
-/**
- * Handle faculty form submission
- */
-async function handleFacultySubmit(e) {
-    e.preventDefault();
-    
-    const submitBtn = document.getElementById('submit-btn');
-    const originalText = submitBtn.textContent;
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Saving...';
-    
-    try {
-        const formData = new FormData();
-        const facultyId = document.getElementById('faculty-id').value;
-        
-        // Append form fields
-        formData.append('fullName', document.getElementById('fullName').value);
-        formData.append('designation', document.getElementById('designation').value);
-        formData.append('department', document.getElementById('department').value);
-        formData.append('email', document.getElementById('email').value);
-        
-        const phone = document.getElementById('phone').value;
-        if (phone) formData.append('phone', phone);
-        
-        const officeLocation = document.getElementById('officeLocation').value;
-        if (officeLocation) formData.append('officeLocation', officeLocation);
-        
-        const officeHours = document.getElementById('officeHours').value;
-        if (officeHours) formData.append('officeHours', officeHours);
-        
-        const coursesTaught = document.getElementById('coursesTaught').value;
-        if (coursesTaught) formData.append('coursesTaught', coursesTaught);
-        
-        const bio = document.getElementById('bio').value;
-        if (bio) formData.append('bio', bio);
-        
-        // Handle profile photo
-        const photoInput = document.getElementById('profilePhoto');
-        if (photoInput.files.length > 0) {
-            formData.append('profilePhoto', photoInput.files[0]);
-        }
-        
-        let result;
-        if (facultyId) {
-            // Update existing faculty
-            result = await updateFaculty(facultyId, formData);
-            showToast('Faculty updated successfully', 'success');
-        } else {
-            // Create new faculty
-            result = await createFaculty(formData);
-            showToast('Faculty created successfully', 'success');
-        }
-        
-        closeFormModal();
-        loadFaculty();
-        
-    } catch (error) {
-        console.error('Error saving faculty:', error);
-        showToast(error.message, 'error');
-    } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalText;
-    }
 }
 
 /**
@@ -623,13 +436,4 @@ function showToast(message, type = 'info') {
     setTimeout(() => {
         toast.classList.add('hidden');
     }, 3000);
-}
-
-/**
- * Logout user
- */
-function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = 'index.html';
 }

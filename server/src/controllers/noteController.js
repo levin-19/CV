@@ -4,6 +4,10 @@
  */
 
 const Note = require('../models/Note');
+const { pick, asText } = require('../utils/request');
+const { saveFile, deleteFiles } = require('../utils/fileStore');
+
+const FIELDS = ['title', 'content', 'category', 'subject', 'tags', 'isFavorite'];
 
 /**
  * @desc    Get all notes for current user
@@ -67,10 +71,7 @@ const getNote = async (req, res, next) => {
  */
 const createNote = async (req, res, next) => {
     try {
-        // Add user ID to request body
-        req.body.user = req.user.id;
-
-        const note = await Note.create(req.body);
+        const note = await Note.create({ ...pick(req.body, FIELDS), user: req.user._id });
 
         res.status(201).json({
             success: true,
@@ -109,8 +110,8 @@ const updateNote = async (req, res, next) => {
 
         note = await Note.findByIdAndUpdate(
             req.params.id,
-            req.body,
-            { new: true, runValidators: true }
+            pick(req.body, FIELDS),
+            { returnDocument: 'after', runValidators: true }
         );
 
         res.status(200).json({
@@ -149,6 +150,7 @@ const deleteNote = async (req, res, next) => {
         }
 
         await note.deleteOne();
+        await deleteFiles(note.attachments.map((a) => a.url));
 
         res.status(200).json({
             success: true,
@@ -168,7 +170,9 @@ const deleteNote = async (req, res, next) => {
  */
 const deleteAllNotes = async (req, res, next) => {
     try {
+        const notes = await Note.find({ user: req.user.id }).select('attachments');
         const result = await Note.deleteMany({ user: req.user.id });
+        await deleteFiles(notes.flatMap((n) => n.attachments.map((a) => a.url)));
 
         res.status(200).json({
             success: true,
@@ -190,7 +194,7 @@ const deleteAllNotes = async (req, res, next) => {
  */
 const searchNotes = async (req, res, next) => {
     try {
-        const { q } = req.query;
+        const q = asText(req.query.q);
 
         if (!q) {
             return res.status(400).json({
@@ -289,15 +293,8 @@ const uploadFile = async (req, res, next) => {
             });
         }
 
-        // Create attachment object
-        const relativePath = req.file.path.replace(/\\/g, '/');
-        const attachment = {
-            filename: req.file.originalname,
-            url: '/' + relativePath
-        };
-
-        // Add attachment to note
-        note.attachments.push(attachment);
+        const saved = await saveFile(req.file, { kind: 'note', owner: req.user._id, parent: note._id });
+        note.attachments.push(saved);
         await note.save();
 
         res.status(200).json({
@@ -305,11 +302,7 @@ const uploadFile = async (req, res, next) => {
             message: 'File uploaded successfully',
             data: {
                 note: note,
-                uploadedFile: {
-                    filename: req.file.originalname,
-                    size: req.file.size,
-                    path: '/' + relativePath
-                }
+                uploadedFile: saved
             }
         });
 

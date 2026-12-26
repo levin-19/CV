@@ -1,5 +1,3 @@
-// API Configuration
-const API_URL = 'http://localhost:5000/api';
 
 // Check authentication
 const token = localStorage.getItem('token');
@@ -30,11 +28,7 @@ if (dashboardLink) {
 document.getElementById('user-name').textContent = user.name || 'User';
 
 // Handle logout
-document.getElementById('logout-btn').addEventListener('click', () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = 'index.html';
-});
+document.getElementById('logout-btn').addEventListener('click', logout);
 
 // Get elements
 const createResourceBtn = document.getElementById('create-resource-btn');
@@ -127,32 +121,28 @@ function displayResources(resources) {
         const attachmentsHtml = resource.attachments && resource.attachments.length > 0 
             ? `<div class="resource-attachments">
                 <strong>📎 Attachments:</strong>
-                ${resource.attachments.map(att => `
-                    <a href="${API_URL.replace('/api', '')}${att.url}" target="_blank" class="attachment-link">
-                        ${att.filename}
-                    </a>
-                `).join(' | ')}
+                ${attachmentLinks(resource.attachments)}
             </div>`
             : '';
         
         return `
             <div class="resource-card">
-                <span class="resource-type ${resource.type}">${resource.type}</span>
-                <h3>${resource.title}</h3>
-                ${resource.category ? `<p class="resource-category"><strong>Category:</strong> ${resource.category}</p>` : ''}
-                ${resource.description ? `<p>${resource.description}</p>` : ''}
-                <a href="${resource.url}" target="_blank" rel="noopener noreferrer">${resource.url}</a>
+                <span class="resource-type ${escapeHtml(resource.type)}">${escapeHtml(resource.type)}</span>
+                <h3>${escapeHtml(resource.title)}</h3>
+                ${resource.category ? `<p class="resource-category"><strong>Category:</strong> ${escapeHtml(resource.category)}</p>` : ''}
+                ${resource.description ? `<p>${escapeHtml(resource.description)}</p>` : ''}
+                <a href="${safeUrl(resource.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(resource.url)}</a>
                 ${resource.tags && resource.tags.length > 0 ? `
                     <div class="note-tags">
-                        ${resource.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                        ${resource.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
                     </div>
                 ` : ''}
                 ${attachmentsHtml}
-                <div class="resource-actions">
+                ${resource.canManage ? `<div class="resource-actions">
                     <button class="btn btn-primary" onclick="editResource('${resource._id}')">Edit</button>
                     <button class="btn btn-secondary" onclick="openUploadModal('${resource._id}')">Upload File</button>
                     <button class="btn btn-danger" onclick="deleteResource('${resource._id}')">Delete</button>
-                </div>
+                </div>` : ''}
             </div>
         `;
     }).join('');

@@ -1,214 +1,89 @@
-/**
- * Resource Controller
- * Handles operations for online learning resources (videos, links, etc.)
- */
-
+/** Shared learning links. Anyone can add one; only the person who added it can change it. */
 const Resource = require('../models/Resource');
+const { pick, asText, fail } = require('../utils/request');
+const { same, canSeeCourseItem, visibleItemsFilter } = require('../utils/access');
+const { saveFile, deleteFiles } = require('../utils/fileStore');
 
-/**
- * @desc    Get all resources
- * @route   GET /api/resources
- * @access  Private
- */
+const FIELDS = ['title', 'description', 'url', 'type', 'category', 'subject', 'tags'];
+
+const present = (resource, user) => ({ ...resource.toObject(), canManage: same(resource.createdBy, user) });
+
+const loadOwn = async (req, res) => {
+    const resource = await Resource.findById(req.params.id);
+    if (!resource) return void fail(res, 404, 'Resource not found');
+    if (!same(resource.createdBy, req.user)) return void fail(res, 403, 'You can only change resources you added');
+    return resource;
+};
+
 const getResources = async (req, res, next) => {
     try {
-        // Optional query filters
-        const { category, type } = req.query;
-        const filter = {};
-        
+        const filter = await visibleItemsFilter(req.user);
+        const category = asText(req.query.category);
+        const type = asText(req.query.type);
         if (category) filter.category = category;
         if (type) filter.type = type;
-
-        const resources = await Resource.find(filter)
-            .sort({ createdAt: -1 });
-
-        res.status(200).json({
-            success: true,
-            count: resources.length,
-            data: resources
-        });
-
+        const resources = await Resource.find(filter).sort({ createdAt: -1 });
+        res.json({ success: true, count: resources.length, data: resources.map((r) => present(r, req.user)) });
     } catch (error) {
         next(error);
     }
 };
 
-/**
- * @desc    Get single resource by ID
- * @route   GET /api/resources/:id
- * @access  Private
- */
 const getResource = async (req, res, next) => {
     try {
         const resource = await Resource.findById(req.params.id);
-
-        if (!resource) {
-            return res.status(404).json({
-                success: false,
-                message: 'Resource not found'
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data: resource
-        });
-
+        if (!resource || !(await canSeeCourseItem(req.user, resource))) return fail(res, 404, 'Resource not found');
+        res.json({ success: true, data: present(resource, req.user) });
     } catch (error) {
         next(error);
     }
 };
 
-/**
- * @desc    Create a new resource
- * @route   POST /api/resources
- * @access  Private (Admin only)
- */
 const createResource = async (req, res, next) => {
     try {
-        req.body.createdBy = req.user.id;
-
-        const resource = await Resource.create(req.body);
-
-        res.status(201).json({
-            success: true,
-            message: 'Resource created successfully',
-            data: resource
-        });
-
+        const resource = await Resource.create({ ...pick(req.body, FIELDS), createdBy: req.user._id });
+        res.status(201).json({ success: true, message: 'Resource created successfully', data: present(resource, req.user) });
     } catch (error) {
         next(error);
     }
 };
 
-/**
- * @desc    Update a resource
- * @route   PUT /api/resources/:id
- * @access  Private (Admin only)
- */
 const updateResource = async (req, res, next) => {
     try {
-        let resource = await Resource.findById(req.params.id);
-
-        if (!resource) {
-            return res.status(404).json({
-                success: false,
-                message: 'Resource not found'
-            });
-        }
-
-        resource = await Resource.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true, runValidators: true }
-        );
-
-        res.status(200).json({
-            success: true,
-            message: 'Resource updated successfully',
-            data: resource
-        });
-
+        const resource = await loadOwn(req, res);
+        if (!resource) return;
+        resource.set(pick(req.body, FIELDS));
+        await resource.save();
+        res.json({ success: true, message: 'Resource updated successfully', data: present(resource, req.user) });
     } catch (error) {
         next(error);
     }
 };
 
-/**
- * @desc    Delete a resource
- * @route   DELETE /api/resources/:id
- * @access  Private (Admin only)
- */
 const deleteResource = async (req, res, next) => {
     try {
-        const resource = await Resource.findById(req.params.id);
-
-        if (!resource) {
-            return res.status(404).json({
-                success: false,
-                message: 'Resource not found'
-            });
-        }
-
+        const resource = await loadOwn(req, res);
+        if (!resource) return;
         await resource.deleteOne();
-
-        res.status(200).json({
-            success: true,
-            message: 'Resource deleted successfully',
-            data: {}
-        });
-
+        await deleteFiles(resource.attachments.map((a) => a.url));
+        res.json({ success: true, message: 'Resource deleted successfully', data: {} });
     } catch (error) {
         next(error);
     }
 };
 
-/**
- * @desc    Upload file to resource
- * @route   POST /api/resources/:id/upload
- * @access  Private
- */
 const uploadFile = async (req, res, next) => {
     try {
-        const resource = await Resource.findById(req.params.id);
-
-        if (!resource) {
-            return res.status(404).json({
-                success: false,
-                message: 'Resource not found'
-            });
-        }
-
-        // Check if resource belongs to user
-        if (resource.createdBy.toString() !== req.user.id) {
-            return res.status(403).json({
-                success: false,
-                message: 'Not authorized to upload to this resource'
-            });
-        }
-
-        // Check if file was uploaded
-        if (!req.file) {
-            return res.status(400).json({
-                success: false,
-                message: 'Please upload a file'
-            });
-        }
-
-        // Create attachment object
-        const relativePath = req.file.path.replace(/\\/g, '/');
-        const attachment = {
-            filename: req.file.originalname,
-            url: '/' + relativePath
-        };
-
-        // Add attachment to resource
-        resource.attachments.push(attachment);
+        const resource = await loadOwn(req, res);
+        if (!resource) return;
+        if (!req.file) return fail(res, 400, 'Please upload a file');
+        const saved = await saveFile(req.file, { kind: 'resource', owner: req.user._id, parent: resource._id });
+        resource.attachments.push(saved);
         await resource.save();
-
-        res.status(200).json({
-            success: true,
-            message: 'File uploaded successfully',
-            data: {
-                resource: resource,
-                uploadedFile: {
-                    filename: req.file.originalname,
-                    size: req.file.size,
-                    path: '/' + relativePath
-                }
-            }
-        });
-
+        res.json({ success: true, message: 'File uploaded successfully', data: { resource, uploadedFile: saved } });
     } catch (error) {
         next(error);
     }
 };
 
-module.exports = {
-    getResources,
-    getResource,
-    createResource,
-    updateResource,
-    deleteResource,
-    uploadFile
-};
+module.exports = { getResources, getResource, createResource, updateResource, deleteResource, uploadFile };

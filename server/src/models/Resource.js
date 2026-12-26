@@ -20,7 +20,8 @@ const resourceSchema = new mongoose.Schema({
     url: {
         type: String,
         required: [true, 'Please provide a URL for the resource'],
-        trim: true
+        trim: true,
+        match: [/^https?:\/\//i, 'The URL must start with http:// or https://']
     },
     type: {
         type: String,

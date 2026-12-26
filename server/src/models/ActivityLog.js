@@ -11,14 +11,14 @@ const activityLogSchema = new mongoose.Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
-        required: true,
+        default: null, // failed logins have no user
         index: true
     },
     
     // User role at time of action
     userRole: {
         type: String,
-        enum: ['admin', 'faculty', 'student'],
+        enum: ['admin', 'faculty', 'student', 'unknown'],
         required: true,
         index: true
     },
@@ -32,6 +32,7 @@ const activityLogSchema = new mongoose.Schema({
             'LOGIN_FAILED',
             'LOGOUT',
             'PASSWORD_CHANGED',
+            'PASSWORD_RESET',
             
             // Profile Management
             'PROFILE_VIEWED',
@@ -130,12 +131,12 @@ activityLogSchema.index({ actionType: 1, createdAt: -1 }); // Filter by action
 activityLogSchema.index({ userRole: 1, createdAt: -1 }); // Filter by role
 
 // Prevent updates and deletions (Read-only logs)
-activityLogSchema.pre('findOneAndUpdate', function(next) {
-    next(new Error('Activity logs cannot be modified'));
+activityLogSchema.pre('findOneAndUpdate', function() {
+    throw new Error('Activity logs cannot be modified');
 });
 
-activityLogSchema.pre('findOneAndDelete', function(next) {
-    next(new Error('Activity logs cannot be deleted'));
+activityLogSchema.pre('findOneAndDelete', function() {
+    throw new Error('Activity logs cannot be deleted');
 });
 
 // Virtual for formatted date

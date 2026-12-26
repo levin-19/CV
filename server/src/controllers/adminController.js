@@ -19,6 +19,8 @@
 const User = require('../models/User');
 const AdminProfile = require('../models/AdminProfile');
 const { hashPassword } = require('../utils/passwordHelper');
+const { saveFile, deleteFiles } = require('../utils/fileStore');
+const { escapeRegex, asText } = require('../utils/request');
 const { logAdmin } = require('../utils/activityLogger');
 
 // ============================================
@@ -99,7 +101,11 @@ const createUser = async (req, res, next) => {
  */
 const getAllUsers = async (req, res, next) => {
     try {
-        const { role, status, search } = req.query;
+        const role = asText(req.query.role);
+        const search = asText(req.query.search);
+        // The admin page sends isActive=true/false; status=active/inactive also works
+        const status = asText(req.query.status) ||
+            { true: 'active', false: 'inactive' }[req.query.isActive];
 
         // Build query
         let query = {};
@@ -109,8 +115,8 @@ const getAllUsers = async (req, res, next) => {
         if (status === 'inactive') query.isActive = false;
         if (search) {
             query.$or = [
-                { name: { $regex: search, $options: 'i' } },
-                { email: { $regex: search, $options: 'i' } }
+                { name: { $regex: escapeRegex(search), $options: 'i' } },
+                { email: { $regex: escapeRegex(search), $options: 'i' } }
             ];
         }
 
@@ -481,20 +487,15 @@ const uploadProfileImage = async (req, res, next) => {
             });
         }
 
+        const { url } = await saveFile(req.file, { kind: 'photo', owner: req.user._id });
         let profile = await AdminProfile.findOne({ userId: req.user.id });
-
         if (!profile) {
-            const user = await User.findById(req.user.id);
-            profile = await AdminProfile.create({
-                userId: req.user.id,
-                fullName: user.name,
-                email: user.email,
-                profileImage: `/uploads/admin/${req.file.filename}`
-            });
-        } else {
-            profile.profileImage = `/uploads/admin/${req.file.filename}`;
-            await profile.save();
+            profile = new AdminProfile({ userId: req.user.id, fullName: req.user.name, email: req.user.email });
         }
+        const previous = profile.profileImage;
+        profile.profileImage = url;
+        await profile.save();
+        await deleteFiles(previous);
 
         res.status(200).json({
             success: true,
@@ -594,12 +595,7 @@ const resetUserPassword = async (req, res, next) => {
         await user.save();
 
         // Log activity
-        await logAdmin.action(
-            req.user.id,
-            'PASSWORD_RESET',
-            `Reset password for user: ${user.email}`,
-            req
-        );
+        await logAdmin.passwordReset(req.user.id, user, req);
 
         res.status(200).json({
             success: true,

@@ -832,3 +832,13 @@ body {
         padding: 1.25rem;
     }
 }
+
+/* Keep the top bar on one line now that it has more links */
+@media (min-width: 1025px) {
+    .navbar { padding-left: 1.5rem; padding-right: 1.5rem; gap: 1rem; }
+    .nav-brand h1, .nav-user span { white-space: nowrap; }
+    .nav-brand h1 { font-size: 1.3rem; }
+    .nav-menu { gap: 0.25rem; }
+    .nav-menu a { padding-left: 0.8rem; padding-right: 0.8rem; }
+    .nav-user span { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
+}
