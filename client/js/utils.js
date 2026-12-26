@@ -62,6 +62,7 @@ function checkAuth(requiredRole = null) {
  * Logout user and clear all stored data
  */
 function logout() {
+    if (!isAuthenticated()) return;
     // Clears the cookie that lets the browser open uploaded files
     fetch(`${API_URL}/auth/logout`, {
         method: 'POST',
@@ -273,33 +274,93 @@ function validatePassword(password) {
 // SHARED NAVIGATION
 // ============================================
 
-document.addEventListener('DOMContentLoaded', () => {
-    // The name in the top bar opens the password page
-    const name = document.getElementById('user-name') || document.getElementById('userName');
-    if (!name || !isAuthenticated()) return;
-    name.title = 'Change password';
-    name.style.cursor = 'pointer';
-    name.addEventListener('click', () => { window.location.href = 'change-password.html'; });
+const NAV_LINKS = {
+    student: [
+        ['student-dashboard.html', 'Dashboard', 'house'],
+        ['student-courses.html', 'Courses', 'book-open'],
+        ['assignments.html', 'Assignments', 'list-check'],
+        ['exams.html', 'Exams', 'calendar-day'],
+        ['notes.html', 'Notes', 'note-sticky'],
+        ['resources.html', 'Resources', 'link'],
+        ['assistant.html', 'AI Assistant', 'comments'],
+        ['faculty.html', 'Faculty', 'chalkboard-user']
+    ],
+    faculty: [
+        ['faculty-dashboard.html', 'Dashboard', 'house'],
+        ['assignments.html', 'Assignments', 'list-check'],
+        ['exams.html', 'Exams', 'calendar-day'],
+        ['notes.html', 'Notes', 'note-sticky'],
+        ['resources.html', 'Resources', 'link'],
+        ['faculty.html', 'Faculty', 'chalkboard-user']
+    ],
+    admin: [
+        ['admin-dashboard.html', 'Dashboard', 'house'],
+        ['admin-users.html', 'Users', 'users'],
+        ['admin-faculty.html', 'Faculty', 'chalkboard-user'],
+        ['admin-courses.html', 'Courses', 'book-open'],
+        ['admin-enrollments.html', 'Enrollments', 'user-check'],
+        ['admin-activity.html', 'Activity', 'clock-rotate-left']
+    ]
+};
+
+/** Runs before the page's own script, which fills in the name and connects the logout button. */
+(function buildNavigation() {
+    const nav = document.querySelector('.navbar');
+    if (!nav) return;
+    const links = NAV_LINKS[getCurrentUser().role] || [];
+    const page = window.location.pathname.split('/').pop().replace(/(\.html)?$/, '.html');
+    const isAdminPage = page.startsWith('admin-');
+    nav.innerHTML = `
+        <a class="brand" href="${links[0]?.[0] || 'index.html'}">CourseVault</a>
+        <button type="button" class="menu-button" aria-expanded="false" aria-controls="nav-menu">Menu</button>
+        <ul class="nav-menu" id="nav-menu">${links.map(([href, label, icon]) => `
+            <li><a href="${href}"${href === page ? ' class="active" aria-current="page"' : ''}><i class="fas fa-${icon}" aria-hidden="true"></i>${label}</a></li>`).join('')}
+        </ul>
+        <div class="nav-user">
+            <span id="${isAdminPage ? 'userName' : 'user-name'}"></span>
+            <div>
+                <a href="change-password.html">Password</a>
+                <button type="button" id="logout-btn">Log out</button>
+            </div>
+        </div>`;
+    nav.querySelector('.nav-user span').textContent = getCurrentUser().name || '';
+    if (isAdminPage) document.getElementById('logout-btn').addEventListener('click', logout);
+
+    const button = nav.querySelector('.menu-button');
+    button.addEventListener('click', () => button.setAttribute('aria-expanded', String(nav.classList.toggle('open'))));
+})();
+
+// Escape or a click outside closes the open dialog, through its own close button so forms reset
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelector('.modal:not(.hidden) :is(.close, .close-btn, .modal-close)')?.click();
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-    const menu = document.querySelector('.nav-menu');
-    const role = getCurrentUser().role;
-    if (!menu || !role) return;
+// ============================================
+// DATES IN THE MARGIN
+// ============================================
 
-    const addLink = (href, label, position) => {
-        if (menu.querySelector(`a[href="${href}"]`)) return;
-        const item = document.createElement('li');
-        item.innerHTML = `<a href="${href}">${label}</a>`;
-        menu.insertBefore(item, menu.children[position] || null);
-    };
-    if (role === 'student') addLink('student-courses.html', 'Courses', 1);
-    if (role !== 'admin') addLink('faculty.html', 'Faculty', menu.children.length);
-    if (role === 'admin') {
-        ['notes', 'assignments', 'resources', 'exams'].forEach(page =>
-            menu.querySelector(`a[href="${page}.html"]`)?.parentElement.remove());
-    }
-});
+/** Deadlines and exam days are stored as midnight UTC, so read them back in UTC. */
+function dayParts(dateString) {
+    const date = new Date(dateString);
+    const part = (options) => new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(date);
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - today) / 864e5);
+    return { day: part({ day: 'numeric' }), month: part({ month: 'short' }), full: part({ dateStyle: 'full' }), days };
+}
+
+function marginDate(dateString) {
+    const { day, month, full } = dayParts(dateString);
+    return `<time class="ruled-date" datetime="${escapeHtml(String(dateString).slice(0, 10))}" title="${full}"><b>${day}</b>${month}</time>`;
+}
+
+function daysAway(days) {
+    if (days === 0) return 'today';
+    if (days === 1) return 'tomorrow';
+    if (days > 1) return `in ${days} days`;
+    return days === -1 ? 'yesterday' : `${-days} days ago`;
+}
 
 /** Fill a <select> with the courses this faculty member teaches */
 async function loadTaughtCourses(select) {

@@ -42,20 +42,18 @@ async function loadEnrollments() {
         const status = document.getElementById('statusFilter').value;
         const courseId = document.getElementById('courseFilter').value;
         
-        let url = `${API_URL}/enrollments?`;
-        if (status) url += `status=${status}&`;
-        if (courseId) url += `courseId=${courseId}`;
-
-        const response = await fetch(url, {
+        // Load every status, so the totals stay right whichever filter is chosen
+        const response = await fetch(`${API_URL}/enrollments${courseId ? `?courseId=${encodeURIComponent(courseId)}` : ''}`, {
             headers: { 'Authorization': `Bearer ${getAuthToken()}` }
         });
 
         const data = await response.json();
 
         if (response.ok && data.success) {
-            allEnrollments = data.data;
-            displayEnrollments(data.data);
-            updateStats(data.data);
+            // Skip requests whose student or course has since been deleted
+            allEnrollments = data.data.filter(e => e.student && e.course);
+            displayEnrollments(allEnrollments.filter(e => !status || e.status === status));
+            updateStats(allEnrollments);
         } else {
             throw new Error(data.message);
         }
@@ -72,8 +70,8 @@ function displayEnrollments(enrollments) {
         container.innerHTML = `
             <div class="empty-state">
                 <i class="fas fa-user-check"></i>
-                <h3>No Enrollments Found</h3>
-                <p>No enrollment requests match the selected filters</p>
+                <h3>No requests here</h3>
+                <p>Change the filters above to see others</p>
             </div>
         `;
         return;

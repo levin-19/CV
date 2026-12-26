@@ -5,20 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CourseVault - Login & Register</title>
-    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 
-<body>
+<body class="auth-page">
     <div class="container">
         <!-- Login Form -->
         <div class="form-container" id="loginForm">
             <div class="form-header">
-                <h1>🎓 CourseVault</h1>
-                <p>Your Academic Companion</p>
+                <h1 class="brand">CourseVault</h1>
+                <p>Your courses, deadlines and notes in one place</p>
             </div>
 
             <form id="login-form">
-                <h2>Login</h2>
+                <h2>Log in</h2>
 
                 <div class="form-group">
                     <label for="login-email">Email</label>
@@ -27,13 +27,13 @@
 
                 <div class="form-group">
                     <label for="login-password">Password</label>
-                    <input type="password" id="login-password" name="password" placeholder="••••••••" required>
+                    <input type="password" id="login-password" name="password" required>
                 </div>
 
-                <button type="submit" class="btn btn-primary">Login</button>
+                <button type="submit" class="btn btn-primary">Log in</button>
 
                 <p class="form-footer">
-                    Don't have an account? <a href="#" id="showRegister">Register here</a>
+                    Don't have an account? <a href="#" id="showRegister">Create one</a>
                 </p>
             </form>
 
@@ -43,12 +43,12 @@
         <!-- Register Form -->
         <div class="form-container hidden" id="registerForm">
             <div class="form-header">
-                <h1>🎓 CourseVault</h1>
-                <p>Your Academic Companion</p>
+                <h1 class="brand">CourseVault</h1>
+                <p>Your courses, deadlines and notes in one place</p>
             </div>
 
             <form id="register-form">
-                <h2>Register</h2>
+                <h2>Create a student account</h2>
 
                 <div class="form-group">
                     <label for="register-name">Full Name</label>
@@ -63,14 +63,14 @@
 
                 <div class="form-group">
                     <label for="register-password">Password</label>
-                    <input type="password" id="register-password" name="password" placeholder="••••••••" minlength="8"
+                    <input type="password" id="register-password" name="password" minlength="8"
                         required>
                 </div>
 
-                <button type="submit" class="btn btn-primary">Register</button>
+                <button type="submit" class="btn btn-primary">Create account</button>
 
                 <p class="form-footer">
-                    Already have an account? <a href="#" id="showLogin">Login here</a>
+                    Already have an account? <a href="#" id="showLogin">Log in</a>
                 </p>
             </form>
 

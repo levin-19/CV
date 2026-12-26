@@ -50,7 +50,7 @@ let currentStatus = '';
 // Open modal for creating assignment
 createAssignmentBtn.addEventListener('click', () => {
     currentAssignmentId = null;
-    document.getElementById('modal-title').textContent = 'Create Assignment';
+    document.getElementById('modal-title').textContent = 'New assignment';
     assignmentForm.reset();
     setCourseField('', false);
     assignmentModal.classList.remove('hidden');
@@ -114,7 +114,7 @@ async function fetchAssignments(status = '') {
 // Display assignments
 function displayAssignments(assignments) {
     if (!assignments || assignments.length === 0) {
-        assignmentsList.innerHTML = '<p class="loading">No assignments found. Create your first assignment!</p>';
+        assignmentsList.innerHTML = '<p class="loading">Nothing here.</p>';
         return;
     }
     
@@ -124,11 +124,8 @@ function displayAssignments(assignments) {
         const isOverdue = dueDate.getTime() + 24 * 60 * 60 * 1000 < Date.now() && !(assignment.isCourseAssignment && userRole === 'faculty') && assignment.status !== 'submitted' && assignment.status !== 'graded';
         
         // Build attachments HTML if any exist
-        const attachmentsHtml = assignment.attachments && assignment.attachments.length > 0 
-            ? `<div class="assignment-attachments">
-                <strong>📎 Attachments:</strong>
-                ${attachmentLinks(assignment.attachments)}
-            </div>`
+        const attachmentsHtml = assignment.attachments?.length
+            ? `<p><strong>Files:</strong> ${attachmentLinks(assignment.attachments)}</p>`
             : '';
         
         const isStudentCourseWork = assignment.isCourseAssignment && userRole === 'student';
@@ -140,53 +137,56 @@ function displayAssignments(assignments) {
             actions.push(`<button class="btn btn-success" onclick="openSubmissions('${id}')">Submissions</button>`);
         }
         if (assignment.canManage) {
-            actions.push(`<button class="btn btn-primary" onclick="editAssignment('${id}')">Edit</button>`);
+            actions.push(`<button class="btn btn-secondary" onclick="editAssignment('${id}')">Edit</button>`);
         }
         if (!isFinished && (isStudentCourseWork || !assignment.isCourseAssignment)) {
             actions.push(`<button class="btn btn-success" onclick="submitAssignment('${id}', ${isStudentCourseWork})">${isStudentCourseWork ? 'Submit' : 'Mark as Submitted'}</button>`);
         }
         if (assignment.canManage || !isFinished) {
-            actions.push(`<button class="btn btn-secondary" onclick="openUploadModal('${id}')">Upload File</button>`);
+            actions.push(`<button class="btn btn-secondary" onclick="openUploadModal('${id}')">Upload file</button>`);
         }
         if (assignment.canManage) {
             actions.push(`<button class="btn btn-danger" onclick="deleteAssignment('${id}', ${assignment.isCourseAssignment})">Delete</button>`);
         }
         
+        const { days } = dayParts(assignment.dueDate);
+        const showStatus = !(assignment.isCourseAssignment && userRole === 'faculty');
+
         return `
-            <div class="assignment-card priority-${escapeHtml(assignment.priority)}">
-                <div class="assignment-header">
-                    <h3>${escapeHtml(assignment.title)}</h3>
-                    ${assignment.isCourseAssignment && userRole === 'faculty' ? '' : `<span class="assignment-status ${escapeHtml(assignment.status)}">${formatStatus(assignment.status)}</span>`}
-                </div>
-                <p class="assignment-description">${escapeHtml(assignment.description)}</p>
-                <div class="assignment-meta">
-                    ${assignment.course ? `<span>🎓 ${escapeHtml(assignment.course.courseCode)}</span>` : ''}
-                    <span>📚 ${escapeHtml(assignment.subject)}</span>
-                    <span>📅 Due: ${dueDate.toLocaleDateString()} ${isOverdue ? '⚠️ Overdue' : ''}</span>
-                    <span>⚡ Priority: ${escapeHtml(assignment.priority)}</span>
-                    ${assignment.tags && assignment.tags.length > 0 ? `<span>🏷️ ${escapeHtml(assignment.tags.join(', '))}</span>` : ''}
-                </div>
-                ${attachmentsHtml}
-                ${assignment.submissionFiles?.length ? `
-                    <div class="assignment-attachments">
-                        <strong>📤 Your files:</strong> ${attachmentLinks(assignment.submissionFiles)}
+            <article class="ruled-row assignment-card">
+                ${marginDate(assignment.dueDate)}
+                <div class="ruled-body">
+                    <div class="ruled-main">
+                        <h3>${escapeHtml(assignment.title)}</h3>
+                        <p class="facts">
+                            <span>${escapeHtml(assignment.course ? `${assignment.course.courseCode} ${assignment.subject}` : assignment.subject)}</span>
+                            ${isFinished ? '' : `<span class="${isOverdue ? 'late' : ''}">${isOverdue ? 'Overdue, due' : 'Due'} ${daysAway(days)}</span>`}
+                            ${assignment.priority === 'high' && !isFinished ? '<span>High priority</span>' : ''}
+                        </p>
+                        <p>${escapeHtml(assignment.description)}</p>
+                        ${assignment.tags?.length ? `<div class="note-tags">${assignment.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>` : ''}
+                        ${attachmentsHtml}
+                        ${assignment.submissionFiles?.length ? `<p><strong>Your files:</strong> ${attachmentLinks(assignment.submissionFiles)}</p>` : ''}
+                        ${assignment.isCourseAssignment && assignment.grade ? `
+                            <p class="assignment-grade">
+                                <strong>Grade: ${escapeHtml(assignment.grade)}</strong>
+                                ${assignment.feedback ? `<br>${escapeHtml(assignment.feedback)}` : ''}
+                            </p>
+                        ` : ''}
                     </div>
-                ` : ''}
-                ${assignment.isCourseAssignment && assignment.grade ? `
-                    <p class="assignment-grade">
-                        <strong>Grade: ${escapeHtml(assignment.grade)}</strong>
-                        ${assignment.feedback ? `<br>${escapeHtml(assignment.feedback)}` : ''}
-                    </p>
-                ` : ''}
-                ${actions.length ? `<div class="assignment-actions">${actions.join('')}</div>` : ''}
-            </div>
+                    <div class="ruled-side">
+                        ${showStatus ? `<span class="assignment-status ${escapeHtml(assignment.status)}">${formatStatus(assignment.status)}</span>` : ''}
+                        ${actions.length ? `<div class="assignment-actions">${actions.join('')}</div>` : ''}
+                    </div>
+                </div>
+            </article>
         `;
     }).join('');
 }
 
 // Format status text
 function formatStatus(status) {
-    return escapeHtml(status).split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    return escapeHtml(capitalize(status.replace('-', ' ')));
 }
 
 // Create or update assignment
@@ -251,7 +251,7 @@ window.editAssignment = async (assignmentId) => {
             const assignment = data.data;
             currentAssignmentId = assignmentId;
             
-            document.getElementById('modal-title').textContent = 'Edit Assignment';
+            document.getElementById('modal-title').textContent = 'Edit assignment';
             document.getElementById('assignment-title').value = assignment.title;
             document.getElementById('assignment-description').value = assignment.description || '';
             document.getElementById('assignment-subject').value = assignment.subject;
@@ -433,7 +433,7 @@ window.openSubmissions = async (assignmentId) => {
                         <span class="assignment-status ${escapeHtml(status)}">${formatStatus(status)}</span>
                     </div>
                     ${submittedAt ? `<p>Submitted ${escapeHtml(formatDateTime(submittedAt))}</p>` : ''}
-                    ${attachments.length ? `<p>📎 ${attachmentLinks(attachments)}</p>` : ''}
+                    ${attachments.length ? `<p>${attachmentLinks(attachments)}</p>` : ''}
                     ${status === 'submitted' || status === 'graded' ? `
                         <div class="submission-grade">
                             <input name="grade" maxlength="20" placeholder="Grade" aria-label="Grade" value="${escapeHtml(grade)}" required>

@@ -107,10 +107,20 @@ exports.getAllCourses = async (req, res) => {
         if (faculty) filter.faculty = faculty;
         if (isActive !== undefined) filter.isActive = isActive === 'true';
 
-        const courses = await Course.find(filter)
+        const found = await Course.find(filter)
             .populate('faculty', 'name email')
             .populate('createdBy', 'name')
             .sort({ year: -1, semester: 1, courseCode: 1 });
+
+        const counts = await Enrollment.aggregate([
+            { $match: { status: 'approved' } },
+            { $group: { _id: '$course', count: { $sum: 1 } } }
+        ]);
+        const countOf = new Map(counts.map(c => [String(c._id), c.count]));
+        const courses = found.map(course => ({
+            ...course.toObject(),
+            enrolledCount: countOf.get(String(course._id)) || 0
+        }));
 
         // For students, also include enrollment status
         if (req.user.role === 'student') {
@@ -125,7 +135,7 @@ exports.getAllCourses = async (req, res) => {
             });
 
             const coursesWithEnrollment = courses.map(course => {
-                const courseObj = course.toObject();
+                const courseObj = { ...course };
                 courseObj.myEnrollmentStatus = enrollmentMap[course._id.toString()] || null;
                 return courseObj;
             });

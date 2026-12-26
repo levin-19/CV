@@ -268,7 +268,7 @@ function renderFacultyGrid(facultyList) {
                     `<p class="courses"><strong>Courses:</strong> ${escapeHtml(faculty.coursesTaught.slice(0, 3).join(', '))}${faculty.coursesTaught.length > 3 ? '...' : ''}</p>` : ''}
             </div>
             <div class="faculty-actions">
-                <button class="btn btn-primary btn-sm" onclick="viewFaculty('${faculty._id}')">View Details</button>
+                <button class="btn btn-secondary btn-sm" onclick="viewFaculty('${faculty._id}')">View details</button>
                 ${currentUser.role === 'admin' ? `
                     <button class="btn btn-secondary btn-sm" onclick="window.location.href='admin-faculty.html'">Edit</button>
                     <button class="btn btn-danger btn-sm" onclick="confirmDelete('${faculty._id}', ${jsArg(faculty.fullName)})">Delete</button>

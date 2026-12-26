@@ -64,7 +64,7 @@ function displayCourses(courses) {
     const openCourses = courses.filter(c => c.isActive && c.enrollmentStatus === 'open');
 
     if (openCourses.length === 0) {
-        container.innerHTML = '<div style="text-align:center;padding:2rem;color:#6b7280;"><i class="fas fa-book" style="font-size:3rem;margin-bottom:1rem;"></i><h3>No Available Courses</h3></div>';
+        container.innerHTML = '<div class="empty-state"><h3>No open courses</h3></div>';
         return;
     }
 
@@ -75,7 +75,7 @@ function displayCourses(courses) {
                 <span class="badge-${escapeHtml(course.enrollmentStatus)}">${escapeHtml(course.enrollmentStatus)}</span>
             </div>
             <h3 class="course-title">${escapeHtml(course.courseName)}</h3>
-            <p style="color:#6b7280;font-size:0.9rem;margin-bottom:1rem;">${escapeHtml(course.description || 'No description')}</p>
+            <p>${escapeHtml(course.description || 'No description')}</p>
             <div class="course-info">
                 <div class="info-row"><i class="fas fa-building"></i><span>${escapeHtml(course.department)}</span></div>
                 <div class="info-row"><i class="fas fa-calendar"></i><span>${escapeHtml(course.semester)} ${escapeHtml(course.year)}</span></div>
@@ -84,10 +84,10 @@ function displayCourses(courses) {
                 ${course.maxStudents ? `<div class="info-row"><i class="fas fa-users"></i><span>${course.enrolledCount || 0}/${escapeHtml(course.maxStudents)} enrolled</span></div>` : ''}
             </div>
             ${course.myEnrollmentStatus ? `
-                <span class="enrollment-status status-${escapeHtml(course.myEnrollmentStatus)}">${escapeHtml(course.myEnrollmentStatus.toUpperCase())}</span>
+                <span class="enrollment-status status-${escapeHtml(course.myEnrollmentStatus)}">${escapeHtml(capitalize(course.myEnrollmentStatus))}</span>
             ` : `
                 <button class="btn-enroll" onclick="enrollInCourse('${course._id}')" ${course.maxStudents && course.enrolledCount >= course.maxStudents ? 'disabled' : ''}>
-                    <i class="fas fa-user-plus"></i> Enroll Now
+                    <i class="fas fa-user-plus"></i> Request to join
                 </button>
             `}
         </div>
@@ -156,7 +156,7 @@ function displayEnrollments(enrollments) {
     const container = document.getElementById('enrollmentsContainer');
 
     if (enrollments.length === 0) {
-        container.innerHTML = '<div style="text-align:center;padding:2rem;color:#6b7280;"><i class="fas fa-user-check" style="font-size:3rem;margin-bottom:1rem;"></i><h3>No Enrollments Yet</h3><p>Browse available courses and enroll to get started</p></div>';
+        container.innerHTML = '<div class="empty-state"><h3>No requests yet</h3><p>Browse available courses and enroll to get started</p></div>';
         return;
     }
 
@@ -164,7 +164,7 @@ function displayEnrollments(enrollments) {
         <div class="course-card">
             <div class="course-header">
                 <div class="course-code">${escapeHtml(enrollment.course.courseCode)}</div>
-                <span class="enrollment-status status-${escapeHtml(enrollment.status)}">${escapeHtml(enrollment.status.toUpperCase())}</span>
+                <span class="enrollment-status status-${escapeHtml(enrollment.status)}">${escapeHtml(capitalize(enrollment.status))}</span>
             </div>
             <h3 class="course-title">${escapeHtml(enrollment.course.courseName)}</h3>
             <div class="course-info">
@@ -172,7 +172,7 @@ function displayEnrollments(enrollments) {
                 <div class="info-row"><i class="fas fa-calendar"></i><span>${escapeHtml(enrollment.course.semester)} ${escapeHtml(enrollment.course.year)}</span></div>
                 <div class="info-row"><i class="fas fa-clock"></i><span>Requested: ${new Date(enrollment.enrollmentDate).toLocaleDateString()}</span></div>
                 ${enrollment.approvalDate ? `<div class="info-row"><i class="fas fa-check"></i><span>Processed: ${new Date(enrollment.approvalDate).toLocaleDateString()}</span></div>` : ''}
-                ${enrollment.rejectionReason ? `<div class="info-row" style="color:#dc2626;"><i class="fas fa-info-circle"></i><span>Reason: ${escapeHtml(enrollment.rejectionReason)}</span></div>` : ''}
+                ${enrollment.rejectionReason ? `<div class="info-row late"><i class="fas fa-info-circle"></i><span>Reason: ${escapeHtml(enrollment.rejectionReason)}</span></div>` : ''}
             </div>
         </div>
     `).join('');

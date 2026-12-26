@@ -5,6 +5,7 @@
  */
 const mongoose = require('mongoose');
 const path = require('path');
+const FileText = require('../models/FileText');
 
 const TYPES = {
     '.pdf': 'application/pdf',
@@ -48,8 +49,9 @@ const deleteFiles = async (urls) => {
     for (const url of [].concat(urls)) {
         const id = idFromUrl(url);
         if (!id) continue;
+        await FileText.deleteOne({ _id: id }).catch(() => {});
         await bucket().delete(id).catch((e) => console.error('File cleanup failed:', e.message));
     }
 };
 
-module.exports = { TYPES, saveFile, findFile, openFile, deleteFiles };
+module.exports = { TYPES, idFromUrl, saveFile, findFile, openFile, deleteFiles };

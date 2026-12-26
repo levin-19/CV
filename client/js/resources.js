@@ -117,33 +117,30 @@ function displayResources(resources) {
     }
     
     resourcesList.innerHTML = resources.map(resource => {
-        // Build attachments HTML if any exist
-        const attachmentsHtml = resource.attachments && resource.attachments.length > 0 
-            ? `<div class="resource-attachments">
-                <strong>📎 Attachments:</strong>
-                ${attachmentLinks(resource.attachments)}
-            </div>`
-            : '';
-        
+        const host = (() => { try { return new URL(resource.url).hostname.replace(/^www\./, ''); } catch { return ''; } })();
         return `
-            <div class="resource-card">
-                <span class="resource-type ${escapeHtml(resource.type)}">${escapeHtml(resource.type)}</span>
-                <h3>${escapeHtml(resource.title)}</h3>
-                ${resource.category ? `<p class="resource-category"><strong>Category:</strong> ${escapeHtml(resource.category)}</p>` : ''}
-                ${resource.description ? `<p>${escapeHtml(resource.description)}</p>` : ''}
-                <a href="${safeUrl(resource.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(resource.url)}</a>
-                ${resource.tags && resource.tags.length > 0 ? `
-                    <div class="note-tags">
-                        ${resource.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}
-                    </div>
-                ` : ''}
-                ${attachmentsHtml}
-                ${resource.canManage ? `<div class="resource-actions">
-                    <button class="btn btn-primary" onclick="editResource('${resource._id}')">Edit</button>
-                    <button class="btn btn-secondary" onclick="openUploadModal('${resource._id}')">Upload File</button>
-                    <button class="btn btn-danger" onclick="deleteResource('${resource._id}')">Delete</button>
-                </div>` : ''}
-            </div>
+            <article class="resource-card">
+                <div class="ruled-main">
+                    <h3><a href="${safeUrl(resource.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(resource.title)}</a></h3>
+                    <p class="facts">
+                        <span>${escapeHtml(host)}</span>
+                        <span>${escapeHtml(resource.category)}</span>
+                    </p>
+                    ${resource.description ? `<p>${escapeHtml(resource.description)}</p>` : ''}
+                    ${resource.tags?.length ? `<div class="note-tags">${resource.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>` : ''}
+                    ${resource.attachments?.length ? `<p><strong>Files:</strong> ${attachmentLinks(resource.attachments)}</p>` : ''}
+                </div>
+                <div class="ruled-side">
+                    <span class="resource-type">${escapeHtml(capitalize(resource.type))}</span>
+                    ${resource.canManage ? `
+                        <div class="resource-actions">
+                            <button class="btn btn-secondary" onclick="editResource('${resource._id}')">Edit</button>
+                            <button class="btn btn-secondary" onclick="openUploadModal('${resource._id}')">Upload file</button>
+                            <button class="btn btn-danger" onclick="deleteResource('${resource._id}')">Delete</button>
+                        </div>
+                    ` : ''}
+                </div>
+            </article>
         `;
     }).join('');
 }

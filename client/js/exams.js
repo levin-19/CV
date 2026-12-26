@@ -53,7 +53,7 @@ createExamBtn.addEventListener('click', () => {
         return;
     }
     currentExamId = null;
-    document.getElementById('modal-title').textContent = 'Add Exam';
+    document.getElementById('modal-title').textContent = 'Add exam';
     examForm.reset();
     examModal.classList.remove('hidden');
 });
@@ -98,89 +98,41 @@ function displayExams(exams) {
         return;
     }
     
-    // Group exams by subject
-    const examsBySubject = {};
-    exams.forEach(exam => {
-        if (!examsBySubject[exam.subject]) {
-            examsBySubject[exam.subject] = [];
-        }
-        examsBySubject[exam.subject].push(exam);
-    });
-    
-    // Sort exams within each subject by date
-    Object.keys(examsBySubject).forEach(subject => {
-        examsBySubject[subject].sort((a, b) => new Date(a.date) - new Date(b.date));
-    });
-    
-    // Display grouped exams
-    examsList.innerHTML = Object.keys(examsBySubject).sort().map(subject => {
-        const subjectExams = examsBySubject[subject];
-        const examsHtml = subjectExams.map(exam => {
-        const examDate = new Date(exam.date);
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        
-        let badge = 'upcoming';
-        let badgeText = 'Upcoming';
-        
-        if (examDate.toDateString() === today.toDateString()) {
-            badge = 'today';
-            badgeText = 'Today!';
-        } else if (examDate < today) {
-            badge = 'past';
-            badgeText = 'Past';
-        }
-        
+    const soonest = (list) => list.sort((a, b) => new Date(a.date) - new Date(b.date));
+    const upcoming = soonest(exams.filter(exam => dayParts(exam.date).days >= 0));
+    const past = soonest(exams.filter(exam => dayParts(exam.date).days < 0)).reverse();
+
+    const row = (exam) => {
+        const { days } = dayParts(exam.date);
         return `
-            <div class="exam-card">
-                <div class="exam-header">
-                    <h3>📘 ${escapeHtml(exam.subject)}</h3>
-                    <span class="exam-badge ${badge}">${badgeText}</span>
-                    <span class="exam-type-badge">${escapeHtml(exam.examType || 'other')}</span>
+            <article class="ruled-row exam-card">
+                ${marginDate(exam.date)}
+                <div class="ruled-body">
+                    <div class="ruled-main">
+                        <h3>${escapeHtml(exam.subject)}</h3>
+                        <p class="facts">
+                            <span>${escapeHtml(capitalize(exam.examType || 'other'))}</span>
+                            <span>${escapeHtml(exam.time)}, ${escapeHtml(exam.duration)} minutes</span>
+                            <span>${escapeHtml(exam.venue)}</span>
+                        </p>
+                        ${exam.syllabus ? `<p><strong>Syllabus:</strong> ${escapeHtml(exam.syllabus)}</p>` : ''}
+                        ${exam.instructions ? `<p><strong>Instructions:</strong> ${escapeHtml(exam.instructions)}</p>` : ''}
+                    </div>
+                    <div class="ruled-side">
+                        <span class="exam-badge ${days === 0 ? 'today' : days > 0 ? 'upcoming' : 'past'}">${daysAway(days)}</span>
+                        ${exam.canManage ? `
+                            <div class="exam-actions">
+                                <button class="btn btn-secondary" onclick="editExam('${exam._id}')">Edit</button>
+                                <button class="btn btn-danger" onclick="deleteExam('${exam._id}')">Delete</button>
+                            </div>
+                        ` : ''}
+                    </div>
                 </div>
-                <div class="exam-details">
-                    <div class="exam-detail">
-                        <strong>Date:</strong> ${examDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                    </div>
-                    <div class="exam-detail">
-                        <strong>Time:</strong> ${escapeHtml(exam.time)}
-                    </div>
-                    <div class="exam-detail">
-                        <strong>Duration:</strong> ${escapeHtml(exam.duration)} minutes
-                    </div>
-                    <div class="exam-detail">
-                        <strong>Venue:</strong> ${escapeHtml(exam.venue)}
-                    </div>
-                </div>
-                ${exam.syllabus ? `
-                    <div class="exam-syllabus">
-                        <strong>Syllabus:</strong> ${escapeHtml(exam.syllabus)}
-                    </div>
-                ` : ''}
-                ${exam.instructions ? `
-                    <p style="margin-top: 1rem; color: var(--text-secondary);">
-                        <strong>Instructions:</strong> ${escapeHtml(exam.instructions)}
-                    </p>
-                ` : ''}
-                ${exam.canManage ? `
-                <div class="exam-actions">
-                    <button class="btn btn-primary" onclick="editExam('${exam._id}')">Edit</button>
-                    <button class="btn btn-danger" onclick="deleteExam('${exam._id}')">Delete</button>
-                </div>
-                ` : ''}
-            </div>
-            `;
-        }).join('');
-        
-        return `
-            <div class="course-section" style="margin-bottom: 2rem;">
-                <h2 class="course-title" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">📚 ${escapeHtml(subject)}</h2>
-                <div class="course-exams">
-                    ${examsHtml}
-                </div>
-            </div>
-        `;
-    }).join('');
+            </article>`;
+    };
+    const section = (title, list) => (list.length ? `
+        <section class="section"><h2>${title}</h2><div class="ruled">${list.map(row).join('')}</div></section>` : '');
+    examsList.innerHTML = section('Upcoming', upcoming) + section('Past', past);
 }
 
 // Create or update exam
@@ -248,7 +200,7 @@ window.editExam = async (examId) => {
             const exam = data.data;
             currentExamId = examId;
             
-            document.getElementById('modal-title').textContent = 'Edit Exam';
+            document.getElementById('modal-title').textContent = 'Edit exam';
             document.getElementById('exam-subject').value = exam.subject;
             document.getElementById('exam-course').value = exam.course || '';
             document.getElementById('exam-date').value = exam.date.split('T')[0];

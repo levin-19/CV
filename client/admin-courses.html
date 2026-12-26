@@ -4,35 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Course Management - CourseVault Admin</title>
-    <link rel="stylesheet" href="css/admin-management.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-brand">
-            <i class="fas fa-shield-alt"></i>
-            <span>CourseVault Admin</span>
-        </div>
-        <ul class="nav-links">
-            <li><a href="admin-dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-            <li><a href="admin-users.html"><i class="fas fa-users"></i> Users</a></li>
-            <li><a href="admin-faculty.html"><i class="fas fa-chalkboard-teacher"></i> Faculty</a></li>
-            <li><a href="admin-courses.html" class="active"><i class="fas fa-book"></i> Courses</a></li>
-            <li><a href="admin-enrollments.html"><i class="fas fa-user-check"></i> Enrollments</a></li>
-        </ul>
-        <div class="nav-actions">
-            <span class="user-name" id="userName">Admin</span>
-            <button class="btn btn-logout" onclick="logout()">
-                <i class="fas fa-sign-out-alt"></i> Logout
-            </button>
-        </div>
-    </nav>
+    <nav class="navbar" aria-label="Main"></nav>
 
     <main class="container">
         <div class="page-header">
             <div>
-                <h1><i class="fas fa-book"></i> Course Management</h1>
-                <p>Create and manage academic courses</p>
+                <h1><i class="fas fa-book"></i> Courses</h1>
+                <p>Create courses and assign faculty</p>
             </div>
             <button class="btn btn-primary" onclick="openCourseModal()">
                 <i class="fas fa-plus"></i> Create Course
@@ -73,7 +54,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h2 id="modalTitle">Create Course</h2>
-                <button class="close-btn" onclick="closeCourseModal()">&times;</button>
+                <button type="button" aria-label="Close" class="close-btn" onclick="closeCourseModal()">&times;</button>
             </div>
             <form id="courseForm" onsubmit="saveCourse(event)">
                 <div class="modal-body">
