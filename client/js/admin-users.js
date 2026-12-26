@@ -82,17 +82,17 @@ function renderUsers(usersToRender) {
             <td>
                 <div class="action-buttons">
                     ${user.role !== 'admin' ? `
-                        <select class="role-select" onchange="changeUserRole('${escapeHtml(user._id)}', this.value)" data-current="${escapeHtml(user.role)}">
+                        <select class="role-select" onchange="changeUserRole(${jsArg(user._id)}, this.value)" data-current="${escapeHtml(user.role)}">
                             <option value="student" ${user.role === 'student' ? 'selected' : ''}>Student</option>
                             <option value="faculty" ${user.role === 'faculty' ? 'selected' : ''}>Faculty</option>
                         </select>
-                        <button class="btn-icon" onclick="openResetPasswordModal('${escapeHtml(user._id)}', '${escapeHtml(user.name)}', '${escapeHtml(user.email)}')" title="Reset Password">
+                        <button class="btn-icon" onclick="openResetPasswordModal(${jsArg(user._id)}, ${jsArg(user.name)}, ${jsArg(user.email)})" title="Reset Password">
                             <i class="fas fa-key"></i>
                         </button>
-                        <button class="btn-icon" onclick="openEditModal('${escapeHtml(user._id)}')" title="Edit">
+                        <button class="btn-icon" onclick="openEditModal(${jsArg(user._id)})" title="Edit">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button class="btn-icon btn-danger" onclick="openDeleteModal('${escapeHtml(user._id)}', '${escapeHtml(user.name)}')" title="Delete">
+                        <button class="btn-icon btn-danger" onclick="openDeleteModal(${jsArg(user._id)}, ${jsArg(user.name)})" title="Delete">
                             <i class="fas fa-trash"></i>
                         </button>
                     ` : `

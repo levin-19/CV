@@ -34,8 +34,6 @@ const errorHandler = (err, req, res, next) => {
     let error = { ...err };
     error.message = err.message;
 
-    // Log error for debugging
-    console.error('Error:', err);
 
     // Mongoose bad ObjectId
     if (err.name === 'CastError') {
@@ -68,13 +66,13 @@ const errorHandler = (err, req, res, next) => {
         error = new ApiError(401, message);
     }
 
-    res.status(error.statusCode || 500).json({
+    if (!error.statusCode && !err.status) console.error('Error:', err);
+
+    const status = error.statusCode || err.status || 500;
+    res.status(status).json({
         success: false,
-        message: error.message || 'Internal Server Error',
-        ...(process.env.NODE_ENV === 'development' && { 
-            stack: err.stack,
-            error: err 
-        })
+        // Details of unexpected errors stay in the server log
+        message: status < 500 ? error.message : 'Something went wrong. Please try again.'
     });
 };
 

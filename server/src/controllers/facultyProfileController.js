@@ -10,8 +10,8 @@
 
 const FacultyProfile = require('../models/FacultyProfile');
 const User = require('../models/User');
-const path = require('path');
-const fs = require('fs');
+const { saveFile, deleteFiles } = require('../utils/fileStore');
+const { escapeRegex, asText } = require('../utils/request');
 
 // ============================================
 // FACULTY OWN PROFILE OPERATIONS
@@ -82,18 +82,10 @@ const createOrUpdateMyProfile = async (req, res, next) => {
         // Check if profile exists
         let profile = await FacultyProfile.findOne({ userId: req.user._id });
 
-        // Handle profile image
-        let profileImage = profile?.profileImage || 'default-faculty.png';
-        if (req.file) {
-            // Delete old image if not default
-            if (profile?.profileImage && profile.profileImage !== 'default-faculty.png') {
-                const oldPath = path.join(__dirname, '../../uploads/faculty', profile.profileImage);
-                if (fs.existsSync(oldPath)) {
-                    fs.unlinkSync(oldPath);
-                }
-            }
-            profileImage = req.file.filename;
-        }
+        const previousImage = profile?.profileImage;
+        const profileImage = req.file
+            ? (await saveFile(req.file, { kind: 'photo', owner: req.user._id })).url
+            : previousImage || 'default-faculty.png';
 
         const profileData = {
             userId: req.user._id,
@@ -120,12 +112,14 @@ const createOrUpdateMyProfile = async (req, res, next) => {
             profile = await FacultyProfile.create(profileData);
             
             // Mark profile as completed in User model
-            await User.findByIdAndUpdate(req.user._id, { profileCompleted: true });
+            await User.updateOne({ _id: req.user._id }, { profileCompleted: true });
         }
 
-        res.status(profile ? 200 : 201).json({
+        if (req.file) await deleteFiles(previousImage);
+
+        res.status(200).json({
             success: true,
-            message: profile ? 'Profile updated successfully' : 'Profile created successfully',
+            message: 'Profile saved successfully',
             data: profile
         });
 
@@ -157,23 +151,17 @@ const uploadProfileImage = async (req, res, next) => {
             });
         }
 
-        // Delete old image if not default
-        if (profile.profileImage && profile.profileImage !== 'default-faculty.png') {
-            const oldPath = path.join(__dirname, '../../uploads/faculty', profile.profileImage);
-            if (fs.existsSync(oldPath)) {
-                fs.unlinkSync(oldPath);
-            }
-        }
-
-        profile.profileImage = req.file.filename;
+        const previousImage = profile.profileImage;
+        profile.profileImage = (await saveFile(req.file, { kind: 'photo', owner: req.user._id })).url;
         await profile.save();
+        await deleteFiles(previousImage);
 
         res.status(200).json({
             success: true,
             message: 'Profile image uploaded successfully',
             data: {
                 profileImage: profile.profileImage,
-                imageUrl: `/uploads/faculty/${profile.profileImage}`
+                imageUrl: profile.profileImage
             }
         });
 
@@ -228,7 +216,11 @@ const getFacultyProfileById = async (req, res, next) => {
  */
 const getAllFacultyProfiles = async (req, res, next) => {
     try {
-        const { department, designation, search, page = 1, limit = 10 } = req.query;
+        const department = asText(req.query.department);
+        const designation = asText(req.query.designation);
+        const search = asText(req.query.search);
+        const page = Math.max(1, parseInt(req.query.page) || 1);
+        const limit = Math.min(1000, Math.max(1, parseInt(req.query.limit) || 10));
 
         // Build filter
         const filter = {};
@@ -239,7 +231,7 @@ const getAllFacultyProfiles = async (req, res, next) => {
         }
 
         if (department) {
-            filter.department = { $regex: department, $options: 'i' };
+            filter.department = { $regex: escapeRegex(department), $options: 'i' };
         }
 
         if (designation) {
@@ -249,19 +241,19 @@ const getAllFacultyProfiles = async (req, res, next) => {
         // Search by name or department
         if (search) {
             filter.$or = [
-                { fullName: { $regex: search, $options: 'i' } },
-                { department: { $regex: search, $options: 'i' } },
-                { coursesTaught: { $regex: search, $options: 'i' } }
+                { fullName: { $regex: escapeRegex(search), $options: 'i' } },
+                { department: { $regex: escapeRegex(search), $options: 'i' } },
+                { coursesTaught: { $regex: escapeRegex(search), $options: 'i' } }
             ];
         }
 
-        const skip = (parseInt(page) - 1) * parseInt(limit);
+        const skip = (page - 1) * limit;
 
         const profiles = await FacultyProfile.find(filter)
             .populate('userId', 'name email isActive')
             .sort({ fullName: 1 })
             .skip(skip)
-            .limit(parseInt(limit));
+            .limit(limit);
 
         const total = await FacultyProfile.countDocuments(filter);
 
@@ -269,8 +261,8 @@ const getAllFacultyProfiles = async (req, res, next) => {
             success: true,
             count: profiles.length,
             total,
-            page: parseInt(page),
-            pages: Math.ceil(total / parseInt(limit)),
+            page: page,
+            pages: Math.ceil(total / limit),
             data: profiles
         });
 
@@ -286,7 +278,7 @@ const getAllFacultyProfiles = async (req, res, next) => {
  */
 const searchFaculty = async (req, res, next) => {
     try {
-        const { q } = req.query;
+        const q = asText(req.query.q);
 
         if (!q || q.trim().length < 2) {
             return res.status(400).json({
@@ -297,10 +289,10 @@ const searchFaculty = async (req, res, next) => {
 
         const filter = {
             $or: [
-                { fullName: { $regex: q, $options: 'i' } },
-                { department: { $regex: q, $options: 'i' } },
-                { coursesTaught: { $regex: q, $options: 'i' } },
-                { designation: { $regex: q, $options: 'i' } }
+                { fullName: { $regex: escapeRegex(q), $options: 'i' } },
+                { department: { $regex: escapeRegex(q), $options: 'i' } },
+                { coursesTaught: { $regex: escapeRegex(q), $options: 'i' } },
+                { designation: { $regex: escapeRegex(q), $options: 'i' } }
             ]
         };
 
@@ -359,7 +351,7 @@ const updateFacultyStatus = async (req, res, next) => {
         await profile.save();
 
         // Also update user's isActive status
-        await User.findByIdAndUpdate(profile.userId, { 
+        await User.updateOne({ _id: profile.userId }, { 
             isActive: status === 'active' 
         });
 
@@ -424,18 +416,13 @@ const adminUpdateFacultyProfile = async (req, res, next) => {
         if (phone !== undefined) profile.phone = phone;
         if (status) profile.status = status;
 
-        // Handle image upload
+        const previousImage = profile.profileImage;
         if (req.file) {
-            if (profile.profileImage && profile.profileImage !== 'default-faculty.png') {
-                const oldPath = path.join(__dirname, '../../uploads/faculty', profile.profileImage);
-                if (fs.existsSync(oldPath)) {
-                    fs.unlinkSync(oldPath);
-                }
-            }
-            profile.profileImage = req.file.filename;
+            profile.profileImage = (await saveFile(req.file, { kind: 'photo', owner: profile.userId })).url;
         }
 
         await profile.save();
+        if (req.file) await deleteFiles(previousImage);
 
         res.status(200).json({
             success: true,
@@ -464,13 +451,7 @@ const deleteFacultyProfile = async (req, res, next) => {
             });
         }
 
-        // Delete profile image
-        if (profile.profileImage && profile.profileImage !== 'default-faculty.png') {
-            const imagePath = path.join(__dirname, '../../uploads/faculty', profile.profileImage);
-            if (fs.existsSync(imagePath)) {
-                fs.unlinkSync(imagePath);
-            }
-        }
+        await deleteFiles(profile.profileImage);
 
         // Get user ID before deleting profile
         const userId = profile.userId;
@@ -478,7 +459,7 @@ const deleteFacultyProfile = async (req, res, next) => {
         await profile.deleteOne();
 
         // Optionally deactivate the user account (not delete)
-        await User.findByIdAndUpdate(userId, { 
+        await User.updateOne({ _id: userId }, { 
             isActive: false,
             profileCompleted: false 
         });
@@ -504,7 +485,8 @@ const deleteFacultyProfile = async (req, res, next) => {
  */
 const adminCreateFacultyProfile = async (req, res, next) => {
     try {
-        const { userId, fullName, designation, department, universityEmail, bio, coursesTaught } = req.body;
+        const { userId, fullName, designation, department, universityEmail, bio, coursesTaught,
+            phone, officeLocation, officeHours } = req.body;
 
         // Verify user exists and is faculty
         const user = await User.findById(userId);
@@ -543,11 +525,14 @@ const adminCreateFacultyProfile = async (req, res, next) => {
             department,
             universityEmail: universityEmail || user.email,
             bio,
+            phone,
+            officeLocation,
+            officeHours,
             coursesTaught: parseCourses || []
         });
 
         // Mark profile as completed
-        await User.findByIdAndUpdate(userId, { profileCompleted: true });
+        await User.updateOne({ _id: userId }, { profileCompleted: true });
 
         res.status(201).json({
             success: true,

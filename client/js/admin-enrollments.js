@@ -119,14 +119,14 @@ function displayEnrollments(enrollments) {
 
             <div class="enrollment-actions">
                 ${enrollment.status === 'pending' ? `
-                    <button class="btn btn-sm btn-success" onclick="approveEnrollment('${escapeHtml(enrollment._id)}')">
+                    <button class="btn btn-sm btn-success" onclick="approveEnrollment(${jsArg(enrollment._id)})">
                         <i class="fas fa-check"></i> Approve
                     </button>
-                    <button class="btn btn-sm btn-danger" onclick="openRejectModal('${escapeHtml(enrollment._id)}')">
+                    <button class="btn btn-sm btn-danger" onclick="openRejectModal(${jsArg(enrollment._id)})">
                         <i class="fas fa-times"></i> Reject
                     </button>
                 ` : ''}
-                <button class="btn btn-sm btn-danger" onclick="removeEnrollment('${escapeHtml(enrollment._id)}')">
+                <button class="btn btn-sm btn-danger" onclick="removeEnrollment(${jsArg(enrollment._id)})">
                     <i class="fas fa-trash"></i> Remove
                 </button>
             </div>

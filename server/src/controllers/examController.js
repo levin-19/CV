@@ -1,153 +1,82 @@
-/**
- * Exam Controller
- * Handles operations for exam routines/schedules
- */
-
+/** Exam schedule. Faculty publish exams and can change only their own; students can only read. */
 const Exam = require('../models/Exam');
+const { pick, fail } = require('../utils/request');
+const { same, teaches, canSeeCourseItem, visibleItemsFilter } = require('../utils/access');
 
-/**
- * @desc    Get all exam routines
- * @route   GET /api/exams
- * @access  Private
- */
+const FIELDS = ['subject', 'course', 'examType', 'date', 'time', 'duration', 'venue', 'roomNumber',
+    'totalMarks', 'instructions', 'syllabus', 'semester'];
+
+const present = (exam, user) => ({ ...exam.toObject(), canManage: user.role === 'faculty' && same(exam.createdBy, user) });
+
+const readValues = async (req) => {
+    const values = pick(req.body, FIELDS);
+    if (values.course === '') values.course = null;
+    const allowed = !values.course || (await teaches(req.user, values.course));
+    return { values, allowed };
+};
+
 const getExams = async (req, res, next) => {
     try {
-        // Optional: filter by upcoming exams
-        const { upcoming } = req.query;
-        const filter = {};
-        
-        if (upcoming === 'true') {
-            filter.date = { $gte: new Date() };
-        }
-
-        const exams = await Exam.find(filter)
-            .sort({ date: 1, time: 1 }); // Sort by date and time
-
-        res.status(200).json({
-            success: true,
-            count: exams.length,
-            data: exams
-        });
-
+        const filter = await visibleItemsFilter(req.user);
+        if (req.query.upcoming === 'true') filter.date = { $gte: new Date() };
+        const exams = await Exam.find(filter).sort({ date: 1, time: 1 });
+        res.json({ success: true, count: exams.length, data: exams.map((e) => present(e, req.user)) });
     } catch (error) {
         next(error);
     }
 };
 
-/**
- * @desc    Get single exam by ID
- * @route   GET /api/exams/:id
- * @access  Private
- */
 const getExam = async (req, res, next) => {
     try {
         const exam = await Exam.findById(req.params.id);
-
-        if (!exam) {
-            return res.status(404).json({
-                success: false,
-                message: 'Exam not found'
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data: exam
-        });
-
+        if (!exam || !(await canSeeCourseItem(req.user, exam))) return fail(res, 404, 'Exam not found');
+        res.json({ success: true, data: present(exam, req.user) });
     } catch (error) {
         next(error);
     }
 };
 
-/**
- * @desc    Create a new exam routine
- * @route   POST /api/exams
- * @access  Private (Admin only)
- */
 const createExam = async (req, res, next) => {
     try {
-        req.body.createdBy = req.user.id;
-
-        const exam = await Exam.create(req.body);
-
-        res.status(201).json({
-            success: true,
-            message: 'Exam routine created successfully',
-            data: exam
-        });
-
+        const { values, allowed } = await readValues(req);
+        if (!allowed) return fail(res, 403, 'You can only add exams to a course you teach');
+        const exam = await Exam.create({ ...values, createdBy: req.user._id });
+        res.status(201).json({ success: true, message: 'Exam created successfully', data: present(exam, req.user) });
     } catch (error) {
         next(error);
     }
 };
 
-/**
- * @desc    Update an exam routine
- * @route   PUT /api/exams/:id
- * @access  Private (Admin only)
- */
+const loadOwn = async (req, res) => {
+    const exam = await Exam.findById(req.params.id);
+    if (!exam) return void fail(res, 404, 'Exam not found');
+    if (!same(exam.createdBy, req.user)) return void fail(res, 403, 'You can only change exams you created');
+    return exam;
+};
+
 const updateExam = async (req, res, next) => {
     try {
-        let exam = await Exam.findById(req.params.id);
-
-        if (!exam) {
-            return res.status(404).json({
-                success: false,
-                message: 'Exam not found'
-            });
-        }
-
-        exam = await Exam.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            { new: true, runValidators: true }
-        );
-
-        res.status(200).json({
-            success: true,
-            message: 'Exam routine updated successfully',
-            data: exam
-        });
-
+        const exam = await loadOwn(req, res);
+        if (!exam) return;
+        const { values, allowed } = await readValues(req);
+        if (!allowed) return fail(res, 403, 'You can only add exams to a course you teach');
+        exam.set(values);
+        await exam.save();
+        res.json({ success: true, message: 'Exam updated successfully', data: present(exam, req.user) });
     } catch (error) {
         next(error);
     }
 };
 
-/**
- * @desc    Delete an exam routine
- * @route   DELETE /api/exams/:id
- * @access  Private (Admin only)
- */
 const deleteExam = async (req, res, next) => {
     try {
-        const exam = await Exam.findById(req.params.id);
-
-        if (!exam) {
-            return res.status(404).json({
-                success: false,
-                message: 'Exam not found'
-            });
-        }
-
+        const exam = await loadOwn(req, res);
+        if (!exam) return;
         await exam.deleteOne();
-
-        res.status(200).json({
-            success: true,
-            message: 'Exam routine deleted successfully',
-            data: {}
-        });
-
+        res.json({ success: true, message: 'Exam deleted successfully', data: {} });
     } catch (error) {
         next(error);
     }
 };
 
-module.exports = {
-    getExams,
-    getExam,
-    createExam,
-    updateExam,
-    deleteExam
-};
+module.exports = { getExams, getExam, createExam, updateExam, deleteExam };

@@ -16,32 +16,32 @@
  * - Admin creation is a privileged, one-time operation
  * 
  * USAGE:
- * node src/seeds/createAdmin.js
+ * npm run seed:admin
  */
 
 const path = require('path');
-require('dotenv').config({ path: path.join(__dirname, '../../.env') });
+require('dotenv').config({ path: path.join(__dirname, '../../../.env') });
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const { hashPassword } = require('../utils/passwordHelper');
 
-/**
- * Admin Configuration
- * CHANGE THESE VALUES BEFORE FIRST RUN
- */
 const ADMIN_CONFIG = {
     name: 'System Administrator',
-    email: 'admin@coursevault.edu',
-    password: '123456', // Must be changed after first login
-    role: 'admin'
+    email: process.env.ADMIN_EMAIL || 'admin@coursevault.edu',
+    password: process.env.ADMIN_PASSWORD
 };
+
+if (!ADMIN_CONFIG.password || ADMIN_CONFIG.password.length < 12) {
+    console.error('Set ADMIN_PASSWORD (12 or more characters) in .env first.');
+    process.exit(1);
+}
 
 /**
  * Connect to MongoDB
  */
 const connectDB = async () => {
     try {
-        await mongoose.connect(process.env.MONGO_URI);
+        await mongoose.connect(require('../config/db').getMongoUri());
         console.log('✅ MongoDB Connected');
     } catch (error) {
         console.error('❌ MongoDB Connection Failed:', error.message);
@@ -93,14 +93,7 @@ const createAdmin = async () => {
         console.log(`   Status: ${admin.isActive ? 'Active' : 'Inactive'}`);
         console.log(`   Created: ${admin.createdAt}\n`);
         console.log('═══════════════════════════════════════\n');
-        console.log('🔑 Login Credentials:');
-        console.log(`   Email: ${ADMIN_CONFIG.email}`);
-        console.log(`   Password: ${ADMIN_CONFIG.password}\n`);
-        console.log('⚠️  IMPORTANT SECURITY NOTES:');
-        console.log('   1. Change password immediately after first login');
-        console.log('   2. Store credentials securely');
-        console.log('   3. Never share admin access');
-        console.log('   4. This is the ONLY admin account\n');
+        console.log('Log in with the ADMIN_EMAIL and ADMIN_PASSWORD from your .env file.\n');
 
     } catch (error) {
         console.error('❌ Error creating admin:', error.message);

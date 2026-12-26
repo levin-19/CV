@@ -1,0 +1,33 @@
+{
+  "name": "coursevault",
+  "version": "2.0.0",
+  "private": true,
+  "description": "University course platform: courses, enrollment, assignments, notes, resources and exams",
+  "main": "server/server.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "seed:admin": "node server/src/seeds/createAdmin.js",
+    "seed:reset-admin": "node server/src/seeds/resetAdmin.js",
+    "seed:samples": "node server/src/seeds/createSampleUsers.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-validator": "^7.0.1",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.13.6",
+    "morgan": "^1.10.0",
+    "multer": "^2.0.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "^12.1.0"
+  }
+}

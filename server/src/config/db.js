@@ -1,44 +1,27 @@
 /**
- * Database Configuration
- * Handles MongoDB connection using Mongoose
+ * Database connection.
+ *
+ * Serverless functions reuse a warm process between requests, so the connection
+ * promise is cached and shared. A failed attempt is cleared so the next request retries.
  */
-
 const mongoose = require('mongoose');
 
+let pending = null;
+
+const getMongoUri = () => process.env.MONGO_URI || process.env.MONGODB_URI;
+
 const connectDB = async () => {
-    try {
-        // MongoDB connection options
-        const options = {
-            // These options are no longer needed in Mongoose 6+
-            // but included for compatibility with older versions
-        };
-
-        // Connect to MongoDB
-        const conn = await mongoose.connect(process.env.MONGO_URI, options);
-
-        console.log(`
-    ╔═══════════════════════════════════════════╗
-    ║   📦 MongoDB Connected Successfully!      ║
-    ║   Host: ${conn.connection.host}                    
-    ║   Database: ${conn.connection.name}                
-    ╚═══════════════════════════════════════════╝
-        `);
-
-    } catch (error) {
-        console.error('❌ MongoDB Connection Error:', error.message);
-        
-        // Exit process with failure
-        process.exit(1);
+    if (mongoose.connection.readyState === 1) return mongoose.connection;
+    if (!pending) {
+        const uri = getMongoUri();
+        if (!uri) throw new Error('MONGO_URI is not set');
+        pending = mongoose
+            .connect(uri, { serverSelectionTimeoutMS: 8000, maxPoolSize: 10 })
+            .finally(() => { pending = null; });
     }
+    await pending;
+    return mongoose.connection;
 };
 
-// Handle connection events
-mongoose.connection.on('disconnected', () => {
-    console.log('⚠️  MongoDB disconnected');
-});
-
-mongoose.connection.on('reconnected', () => {
-    console.log('✅ MongoDB reconnected');
-});
-
 module.exports = connectDB;
+module.exports.getMongoUri = getMongoUri;

@@ -7,6 +7,7 @@ const Enrollment = require('../models/Enrollment');
 const Course = require('../models/Course');
 const Assignment = require('../models/Assignment');
 const Exam = require('../models/Exam');
+const Submission = require('../models/Submission');
 
 // @desc    Student enrolls in a course
 // @route   POST /api/enrollments
@@ -349,17 +350,24 @@ exports.getPendingTasks = async (req, res) => {
             });
         }
 
-        // Get pending assignments (not submitted)
+        const done = await Submission.find({
+            student: req.user._id,
+            status: { $in: ['submitted', 'graded'] }
+        }).distinct('assignment');
+
+        // Dates are stored without a time, so anything due today still counts
+        const today = new Date();
+        today.setUTCHours(0, 0, 0, 0);
+
         const assignments = await Assignment.find({
+            _id: { $nin: done },
             course: { $in: courseIds },
-            dueDate: { $gte: new Date() }
+            dueDate: { $gte: today }
         })
         .populate('course', 'courseCode courseName')
         .sort({ dueDate: 1 })
         .limit(10);
 
-        // Filter out submitted assignments
-        // Note: You might want to add a Submission model to track this properly
         const pendingAssignments = assignments.map(a => ({
             _id: a._id,
             title: a.title,
@@ -371,17 +379,19 @@ exports.getPendingTasks = async (req, res) => {
         // Get upcoming exams
         const exams = await Exam.find({
             course: { $in: courseIds },
-            examDate: { $gte: new Date() }
+            date: { $gte: today }
         })
         .populate('course', 'courseCode courseName')
-        .sort({ examDate: 1 })
+        .sort({ date: 1 })
         .limit(10);
 
         const upcomingExams = exams.map(e => ({
             _id: e._id,
-            title: e.title,
+            title: e.subject,
             course: e.course,
-            examDate: e.examDate,
+            date: e.date,
+            time: e.time,
+            venue: e.venue,
             type: 'exam'
         }));
 

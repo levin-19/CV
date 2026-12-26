@@ -3,13 +3,19 @@
  * Deletes all data from the database
  */
 
-require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
+require('dotenv').config({ path: require('path').join(__dirname, '../../../.env') });
 const mongoose = require('mongoose');
+
+// Your .env may point at the live database, so this needs an explicit flag
+if (!process.argv.includes('--yes-delete-everything')) {
+    console.error('This deletes ALL data in the database set by MONGO_URI. To continue, add --yes-delete-everything');
+    process.exit(1);
+}
 
 const clearDatabase = async () => {
     try {
         // Connect to MongoDB
-        await mongoose.connect(process.env.MONGO_URI);
+        await mongoose.connect(require('../config/db').getMongoUri());
         console.log('✅ MongoDB Connected\n');
 
         console.log('🗑️  Clearing Database...\n');

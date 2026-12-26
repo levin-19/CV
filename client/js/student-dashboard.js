@@ -1,5 +1,3 @@
-// API Configuration
-const API_URL = 'http://localhost:5000/api';
 
 // Check authentication
 const token = localStorage.getItem('token');
@@ -22,11 +20,7 @@ if (user.role !== 'student') {
 document.getElementById('user-name').textContent = user.name || 'User';
 
 // Handle logout
-document.getElementById('logout-btn').addEventListener('click', () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = 'index.html';
-});
+document.getElementById('logout-btn').addEventListener('click', logout);
 
 // Fetch dashboard statistics
 async function fetchDashboardStats() {
@@ -86,8 +80,8 @@ function displayRecentNotes(notes) {
     
     container.innerHTML = recentNotes.map(note => `
         <div class="item">
-            <h4>${note.title}</h4>
-            <p>${note.category} • ${new Date(note.createdAt).toLocaleDateString()}</p>
+            <h4>${escapeHtml(note.title)}</h4>
+            <p>${escapeHtml(note.category)} • ${new Date(note.createdAt).toLocaleDateString()}</p>
         </div>
     `).join('');
 }
@@ -112,8 +106,8 @@ function displayPendingAssignments(assignments) {
         
         return `
             <div class="item">
-                <h4>${assignment.title}</h4>
-                <p>${assignment.subject} • Due: ${dueDate.toLocaleDateString()} ${isOverdue ? '<span style="color: red;">(Overdue!)</span>' : ''}</p>
+                <h4>${escapeHtml(assignment.title)}</h4>
+                <p>${escapeHtml(assignment.subject)} • Due: ${dueDate.toLocaleDateString()} ${isOverdue ? '<span style="color: red;">(Overdue!)</span>' : ''}</p>
             </div>
         `;
     }).join('');
@@ -135,8 +129,8 @@ function displayUpcomingExams(exams) {
         
         return `
             <div class="item">
-                <h4>${exam.subject}</h4>
-                <p>${examDate.toLocaleDateString()} at ${exam.time} • ${exam.venue}</p>
+                <h4>${escapeHtml(exam.subject)}</h4>
+                <p>${examDate.toLocaleDateString()} at ${escapeHtml(exam.time)} • ${escapeHtml(exam.venue)}</p>
             </div>
         `;
     }).join('');

@@ -82,6 +82,12 @@
                         <textarea id="assignment-description" rows="5" placeholder="Enter assignment description" required></textarea>
                     </div>
 
+                    <div class="form-group hidden" id="assignment-course-group">
+                        <label for="assignment-course">Course</label>
+                        <select id="assignment-course"><option value="">No course</option></select>
+                        <small>Pick a course to post this to its approved students. Leave empty for a private item.</small>
+                    </div>
+
                     <div class="form-row">
                         <div class="form-group">
                             <label for="assignment-subject">Subject *</label>
@@ -104,13 +110,12 @@
                             </select>
                         </div>
 
-                        <div class="form-group">
+                        <div class="form-group" id="assignment-status-group">
                             <label for="assignment-status">Status</label>
                             <select id="assignment-status">
                                 <option value="pending" selected>Pending</option>
                                 <option value="in-progress">In Progress</option>
                                 <option value="submitted">Submitted</option>
-                                <option value="graded">Graded</option>
                             </select>
                         </div>
                     </div>
@@ -145,7 +150,7 @@
                         <label for="file-input">Select File</label>
                         <input type="file" id="file-input" name="file"
                             accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.gif,.zip,.rar" required>
-                        <small>Max size: 10MB. Allowed: PDF, DOC, DOCX, TXT, Images, ZIP, RAR</small>
+                        <small>Max size: 4MB. Allowed: PDF, DOC, DOCX, TXT, Images, ZIP, RAR</small>
                     </div>
 
                     <div class="upload-progress hidden">
@@ -164,6 +169,18 @@
         </div>
     </div>
 
+    <!-- Submissions Modal (faculty) -->
+    <div id="submissions-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="submissions-title">Submissions</h3>
+                <button type="button" class="close-btn" id="submissions-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" id="submissions-list"></div>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
     <script src="js/assignments.js"></script>
 </body>
 

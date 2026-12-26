@@ -2,7 +2,6 @@
  * Student Course Enrollment JavaScript
  */
 
-const API_URL = 'http://localhost:5000/api';
 let allCourses = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -11,8 +10,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
-    document.getElementById('userName').textContent = getCurrentUser().name || 'Student';
+    document.getElementById('user-name').textContent = getCurrentUser().name || 'Student';
     
+    document.getElementById('logout-btn').addEventListener('click', logout);
+
     await loadCourses();
     await loadEnrollments();
 
@@ -46,12 +47,15 @@ function populateFilters() {
     const deptFilter = document.getElementById('departmentFilter');
     const semFilter = document.getElementById('semesterFilter');
     
+    deptFilter.length = 1; // keep only "All" when reloading
+    semFilter.length = 1;
+
     departments.forEach(dept => {
-        deptFilter.innerHTML += `<option value="${dept}">${dept}</option>`;
+        deptFilter.innerHTML += `<option value="${escapeHtml(dept)}">${escapeHtml(dept)}</option>`;
     });
     
     semesters.forEach(sem => {
-        semFilter.innerHTML += `<option value="${sem}">${sem}</option>`;
+        semFilter.innerHTML += `<option value="${escapeHtml(sem)}">${escapeHtml(sem)}</option>`;
     });
 }
 
@@ -67,20 +71,20 @@ function displayCourses(courses) {
     container.innerHTML = openCourses.map(course => `
         <div class="course-card">
             <div class="course-header">
-                <div class="course-code">${course.courseCode}</div>
-                <span class="badge-${course.enrollmentStatus}">${course.enrollmentStatus}</span>
+                <div class="course-code">${escapeHtml(course.courseCode)}</div>
+                <span class="badge-${escapeHtml(course.enrollmentStatus)}">${escapeHtml(course.enrollmentStatus)}</span>
             </div>
-            <h3 class="course-title">${course.courseName}</h3>
-            <p style="color:#6b7280;font-size:0.9rem;margin-bottom:1rem;">${course.description || 'No description'}</p>
+            <h3 class="course-title">${escapeHtml(course.courseName)}</h3>
+            <p style="color:#6b7280;font-size:0.9rem;margin-bottom:1rem;">${escapeHtml(course.description || 'No description')}</p>
             <div class="course-info">
-                <div class="info-row"><i class="fas fa-building"></i><span>${course.department}</span></div>
-                <div class="info-row"><i class="fas fa-calendar"></i><span>${course.semester} ${course.year}</span></div>
-                <div class="info-row"><i class="fas fa-award"></i><span>${course.credits} Credits</span></div>
-                <div class="info-row"><i class="fas fa-chalkboard-teacher"></i><span>${course.faculty?.name || 'TBA'}</span></div>
-                ${course.maxStudents ? `<div class="info-row"><i class="fas fa-users"></i><span>${course.enrolledCount || 0}/${course.maxStudents} enrolled</span></div>` : ''}
+                <div class="info-row"><i class="fas fa-building"></i><span>${escapeHtml(course.department)}</span></div>
+                <div class="info-row"><i class="fas fa-calendar"></i><span>${escapeHtml(course.semester)} ${escapeHtml(course.year)}</span></div>
+                <div class="info-row"><i class="fas fa-award"></i><span>${escapeHtml(course.credits)} Credits</span></div>
+                <div class="info-row"><i class="fas fa-chalkboard-teacher"></i><span>${escapeHtml(course.faculty?.name || 'TBA')}</span></div>
+                ${course.maxStudents ? `<div class="info-row"><i class="fas fa-users"></i><span>${course.enrolledCount || 0}/${escapeHtml(course.maxStudents)} enrolled</span></div>` : ''}
             </div>
             ${course.myEnrollmentStatus ? `
-                <span class="enrollment-status status-${course.myEnrollmentStatus}">${course.myEnrollmentStatus.toUpperCase()}</span>
+                <span class="enrollment-status status-${escapeHtml(course.myEnrollmentStatus)}">${escapeHtml(course.myEnrollmentStatus.toUpperCase())}</span>
             ` : `
                 <button class="btn-enroll" onclick="enrollInCourse('${course._id}')" ${course.maxStudents && course.enrolledCount >= course.maxStudents ? 'disabled' : ''}>
                     <i class="fas fa-user-plus"></i> Enroll Now
@@ -123,6 +127,7 @@ async function enrollInCourse(courseId) {
         if (response.ok && data.success) {
             showToast(data.message, 'success');
             await loadCourses();
+            await loadEnrollments();
         } else {
             throw new Error(data.message);
         }
@@ -155,19 +160,19 @@ function displayEnrollments(enrollments) {
         return;
     }
 
-    container.innerHTML = enrollments.map(enrollment => `
+    container.innerHTML = enrollments.filter(e => e.course).map(enrollment => `
         <div class="course-card">
             <div class="course-header">
-                <div class="course-code">${enrollment.course.courseCode}</div>
-                <span class="enrollment-status status-${enrollment.status}">${enrollment.status.toUpperCase()}</span>
+                <div class="course-code">${escapeHtml(enrollment.course.courseCode)}</div>
+                <span class="enrollment-status status-${escapeHtml(enrollment.status)}">${escapeHtml(enrollment.status.toUpperCase())}</span>
             </div>
-            <h3 class="course-title">${enrollment.course.courseName}</h3>
+            <h3 class="course-title">${escapeHtml(enrollment.course.courseName)}</h3>
             <div class="course-info">
-                <div class="info-row"><i class="fas fa-building"></i><span>${enrollment.course.department}</span></div>
-                <div class="info-row"><i class="fas fa-calendar"></i><span>${enrollment.course.semester} ${enrollment.course.year}</span></div>
+                <div class="info-row"><i class="fas fa-building"></i><span>${escapeHtml(enrollment.course.department)}</span></div>
+                <div class="info-row"><i class="fas fa-calendar"></i><span>${escapeHtml(enrollment.course.semester)} ${escapeHtml(enrollment.course.year)}</span></div>
                 <div class="info-row"><i class="fas fa-clock"></i><span>Requested: ${new Date(enrollment.enrollmentDate).toLocaleDateString()}</span></div>
                 ${enrollment.approvalDate ? `<div class="info-row"><i class="fas fa-check"></i><span>Processed: ${new Date(enrollment.approvalDate).toLocaleDateString()}</span></div>` : ''}
-                ${enrollment.rejectionReason ? `<div class="info-row" style="color:#dc2626;"><i class="fas fa-info-circle"></i><span>Reason: ${enrollment.rejectionReason}</span></div>` : ''}
+                ${enrollment.rejectionReason ? `<div class="info-row" style="color:#dc2626;"><i class="fas fa-info-circle"></i><span>Reason: ${escapeHtml(enrollment.rejectionReason)}</span></div>` : ''}
             </div>
         </div>
     `).join('');
@@ -179,20 +184,4 @@ function showTab(tab) {
 
     document.getElementById('availableTab').style.display = tab === 'available' ? 'block' : 'none';
     document.getElementById('enrolledTab').style.display = tab === 'enrolled' ? 'block' : 'none';
-}
-
-function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('role');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userEmail');
-    window.location.href = 'index.html';
-}
-
-function showToast(message, type = 'info') {
-    const toast = document.getElementById('toast');
-    toast.textContent = message;
-    toast.className = `toast toast-${type} show`;
-    setTimeout(() => { toast.className = 'toast'; }, 3000);
 }

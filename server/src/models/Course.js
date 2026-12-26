@@ -79,7 +79,6 @@ const courseSchema = new mongoose.Schema({
 });
 
 // Indexes
-courseSchema.index({ courseCode: 1 });
 courseSchema.index({ faculty: 1 });
 courseSchema.index({ department: 1 });
 courseSchema.index({ enrollmentStatus: 1 });

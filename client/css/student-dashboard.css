@@ -1048,3 +1048,27 @@ body {
         -webkit-overflow-scrolling: touch;
     }
 }
+/* Submissions and grades */
+.submission-row { padding: 1rem 0; border-bottom: 1px solid #e5e7eb; }
+.submission-row:last-child { border-bottom: none; }
+.submission-row p { margin: 0.4rem 0; font-size: 0.9rem; }
+.submission-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.submission-grade { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.submission-grade input { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; min-width: 0; }
+.submission-grade input[name="grade"] { width: 6rem; }
+.submission-grade input[name="feedback"] { flex: 1 1 12rem; }
+.assignment-grade { margin: 0.75rem 0; padding: 0.75rem; border-radius: 8px; background: #ecfdf5; color: #065f46; }
+
+.form-group.hidden { display: none; }
+.assignment-card > :not(.assignment-header) { margin-left: 1rem; margin-right: 1rem; }
+.assignment-card > :last-child { margin-bottom: 1rem; }
+
+/* Keep the top bar on one line now that it has more links */
+@media (min-width: 1025px) {
+    .navbar { padding-left: 1.5rem; padding-right: 1.5rem; gap: 1rem; }
+    .nav-brand h1, .nav-user span { white-space: nowrap; }
+    .nav-brand h1 { font-size: 1.3rem; }
+    .nav-menu { gap: 0.25rem; }
+    .nav-menu a { padding-left: 0.8rem; padding-right: 0.8rem; }
+    .nav-user span { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
+}

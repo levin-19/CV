@@ -67,7 +67,7 @@ const logAuth = {
     
     loginFailed: (email, req) => logActivity({
         userId: null, // No user ID for failed login
-        userRole: 'student', // Default role
+        userRole: 'unknown',
         actionType: 'LOGIN_FAILED',
         actionDescription: `Failed login attempt for email: ${email}`,
         req,
@@ -136,6 +136,15 @@ const logCRUD = {
  * Log admin actions
  */
 const logAdmin = {
+    passwordReset: (adminId, targetUser, req) => logActivity({
+        userId: adminId,
+        userRole: 'admin',
+        actionType: 'PASSWORD_RESET',
+        actionDescription: `Admin reset password for: ${targetUser.email}`,
+        targetResource: { resourceType: 'user', resourceId: targetUser._id, resourceName: targetUser.name },
+        req
+    }),
+
     userCreated: (adminId, targetUserId, targetUserName, targetRole, req) => logActivity({
         userId: adminId,
         userRole: 'admin',

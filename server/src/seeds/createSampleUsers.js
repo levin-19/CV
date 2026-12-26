@@ -7,12 +7,18 @@ const mongoose = require('mongoose');
 const User = require('../models/User');
 const FacultyProfile = require('../models/FacultyProfile');
 const { hashPassword } = require('../utils/passwordHelper');
-require('dotenv').config();
+require('dotenv').config({ path: require('path').join(__dirname, '../../../.env') });
+
+const PASSWORD = process.env.SAMPLE_PASSWORD;
+if (!PASSWORD || PASSWORD.length < 8) {
+    console.error('Set SAMPLE_PASSWORD (8 or more characters) in .env first.');
+    process.exit(1);
+}
 
 // MongoDB Connection
 const connectDB = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/coursevault');
+        await mongoose.connect(require('../config/db').getMongoUri());
         console.log('✓ MongoDB connected');
     } catch (error) {
         console.error('✗ MongoDB connection error:', error);
@@ -30,7 +36,7 @@ const createSampleUsers = async () => {
         if (existingFaculty) {
             console.log('⚠️  Sample faculty already exists. Skipping...');
         } else {
-            const hashedPassword = await hashPassword('Faculty@123');
+            const hashedPassword = await hashPassword(PASSWORD);
             const facultyUser = await User.create({
                 name: 'Dr. Sarah Johnson',
                 email: 'faculty.sample@university.edu',
@@ -60,7 +66,7 @@ const createSampleUsers = async () => {
 
             console.log('✓ Sample Faculty created:');
             console.log(`   Email: faculty.sample@university.edu`);
-            console.log(`   Password: Faculty@123`);
+            console.log(`   Password: the SAMPLE_PASSWORD from .env`);
             console.log(`   Name: Dr. Sarah Johnson`);
             console.log(`   Role: faculty\n`);
         }
@@ -70,7 +76,7 @@ const createSampleUsers = async () => {
         if (existingStudent) {
             console.log('⚠️  Sample student already exists. Skipping...');
         } else {
-            const hashedPassword = await hashPassword('Student@123');
+            const hashedPassword = await hashPassword(PASSWORD);
             const studentUser = await User.create({
                 name: 'John Smith',
                 email: 'student.sample@university.edu',
@@ -82,7 +88,7 @@ const createSampleUsers = async () => {
 
             console.log('✓ Sample Student created:');
             console.log(`   Email: student.sample@university.edu`);
-            console.log(`   Password: Student@123`);
+            console.log(`   Password: the SAMPLE_PASSWORD from .env`);
             console.log(`   Name: John Smith`);
             console.log(`   Role: student\n`);
         }
@@ -92,10 +98,10 @@ const createSampleUsers = async () => {
         console.log('─────────────────────────────────────────────────');
         console.log('FACULTY:');
         console.log('  Email: faculty.sample@university.edu');
-        console.log('  Password: Faculty@123');
+        console.log('  Password: the SAMPLE_PASSWORD from .env');
         console.log('\nSTUDENT:');
         console.log('  Email: student.sample@university.edu');
-        console.log('  Password: Student@123');
+        console.log('  Password: the SAMPLE_PASSWORD from .env');
         console.log('─────────────────────────────────────────────────\n');
 
     } catch (error) {

@@ -3,10 +3,8 @@
  * Provides common authentication, UI, and helper functions
  */
 
-// API Configuration
-// Note: In production, use environment variables or dynamic port detection
-const API_PORT = window.location.port || '5000';
-const API_BASE = window.location.protocol + '//' + window.location.hostname + (API_PORT ? ':' + API_PORT : ':5000');
+// The API is always on the same address as the website, both locally and on Vercel
+const API_BASE = window.location.origin;
 const API_URL = API_BASE + '/api';
 
 // ============================================
@@ -64,11 +62,13 @@ function checkAuth(requiredRole = null) {
  * Logout user and clear all stored data
  */
 function logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('role');
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userEmail');
+    // Clears the cookie that lets the browser open uploaded files
+    fetch(`${API_URL}/auth/logout`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${getAuthToken()}` },
+        keepalive: true
+    }).catch(() => {});
+    ['token', 'user', 'role', 'userName', 'userEmail'].forEach(key => localStorage.removeItem(key));
     window.location.href = 'index.html';
 }
 
@@ -116,6 +116,33 @@ function escapeHtml(text) {
     };
     
     return String(text).replace(/[&<>"']/g, m => map[m]);
+}
+
+/**
+ * Make a value safe inside an inline handler, e.g. onclick="remove(${jsArg(name)})".
+ * escapeHtml alone is not enough there: the browser decodes it before running the code.
+ */
+function jsArg(value) {
+    return escapeHtml(JSON.stringify(String(value ?? '')));
+}
+
+/** Only allow web links, never javascript: or data: */
+function safeUrl(url) {
+    return /^https?:\/\//i.test(url || '') ? escapeHtml(url) : '#';
+}
+
+const AVATAR_PLACEHOLDER = 'data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#dbe4ea"/>' +
+    '<circle cx="12" cy="9" r="4" fill="#8ba0ad"/><path d="M4 22c0-5 3.5-8 8-8s8 3 8 8z" fill="#8ba0ad"/></svg>');
+
+function photoUrl(path) {
+    return path && path.startsWith('/api/files/') ? escapeHtml(path) : AVATAR_PLACEHOLDER;
+}
+
+function attachmentLinks(files) {
+    return (files || []).map(file => `
+        <a href="${escapeHtml(file.url)}" target="_blank" rel="noopener" class="attachment-link">${escapeHtml(file.filename)}</a>
+    `).join(' | ');
 }
 
 // ============================================
@@ -240,4 +267,44 @@ function validatePassword(password) {
         isValid: true,
         message: 'Password is valid'
     };
+}
+
+// ============================================
+// SHARED NAVIGATION
+// ============================================
+
+document.addEventListener('DOMContentLoaded', () => {
+    // The name in the top bar opens the password page
+    const name = document.getElementById('user-name') || document.getElementById('userName');
+    if (!name || !isAuthenticated()) return;
+    name.title = 'Change password';
+    name.style.cursor = 'pointer';
+    name.addEventListener('click', () => { window.location.href = 'change-password.html'; });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const menu = document.querySelector('.nav-menu');
+    const role = getCurrentUser().role;
+    if (!menu || !role) return;
+
+    const addLink = (href, label, position) => {
+        if (menu.querySelector(`a[href="${href}"]`)) return;
+        const item = document.createElement('li');
+        item.innerHTML = `<a href="${href}">${label}</a>`;
+        menu.insertBefore(item, menu.children[position] || null);
+    };
+    if (role === 'student') addLink('student-courses.html', 'Courses', 1);
+    if (role !== 'admin') addLink('faculty.html', 'Faculty', menu.children.length);
+    if (role === 'admin') {
+        ['notes', 'assignments', 'resources', 'exams'].forEach(page =>
+            menu.querySelector(`a[href="${page}.html"]`)?.parentElement.remove());
+    }
+});
+
+/** Fill a <select> with the courses this faculty member teaches */
+async function loadTaughtCourses(select) {
+    const courses = await apiCall(`${API_URL}/courses/faculty/${getCurrentUser().id}`);
+    select.innerHTML = '<option value="">No course</option>' + courses.map(course =>
+        `<option value="${escapeHtml(course._id)}">${escapeHtml(course.courseCode)} - ${escapeHtml(course.courseName)}</option>`
+    ).join('');
 }
