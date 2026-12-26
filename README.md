@@ -8,7 +8,7 @@ A course platform for universities. Faculty post assignments and exams, students
 
 | Role | Can do |
 |---|---|
-| Student | Request course enrollment, submit assignments with files, see grades and feedback, keep private notes, share resources, view exams |
+| Student | Request course enrollment, submit assignments with files, see grades and feedback, keep private notes, share resources, view exams, ask the AI study assistant |
 | Faculty | Post assignments and exams to their own courses, download submissions, grade them |
 | Admin | Create users, reset passwords, manage courses and faculty profiles, approve enrollments, read the activity log |
 
@@ -37,6 +37,18 @@ npm start                 # http://localhost:5000
 
 Later pushes to the main branch deploy automatically.
 
+## AI study assistant
+
+Students can ask questions in Bangla or English, plan their week, get quizzed, and see which note or PDF page each fact came from. For open course work it explains and gives feedback, and it is told not to write the submission.
+
+To switch it on, get a free key at [Google AI Studio](https://aistudio.google.com/apikey) and set `AI_API_KEY` in `.env` and in Vercel. Then redeploy. Without a key, the rest of CourseVault works as usual.
+
+- **Privacy.** Each question is sent with the course schedule and matching study material. The app adds no name, email or grades. Notes are included only when the student switches on "Use my notes" or picks one. On Google's free tier, Google may use this text to improve its products and people may review it. A paid key avoids that.
+- **Age.** Google's terms require users to be 18 or older.
+- **Limits.** Each student gets 30 questions a day (`AI_DAILY_LIMIT`), and all students share your key's own quota.
+- **Files.** It reads PDF and TXT files. It cannot read Word files or scanned pages.
+- **Other providers.** Set `AI_BASE_URL` and `AI_MODEL` for any service with an OpenAI-compatible API.
+
 ## Tests
 
 ```bash
@@ -51,6 +63,7 @@ The tests start the real app against a temporary database and check the full ass
 client/          Web pages, served by Vercel's CDN
 api/index.js     Vercel entry point; every /api request goes here
 server/app.js    Express app: routes, permissions, database
+server/src/assistant/  AI assistant: finding material, instructions, AI service
 server/server.js Local server
 tests/           Automated tests
 docs/            Older design notes; parts describe the version before this one

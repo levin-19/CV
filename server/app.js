@@ -50,6 +50,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', require('./src/routes/authRoutes'));
 app.use('/api/files', require('./src/routes/fileRoutes'));
+app.use('/api/assistant', require('./src/routes/assistantRoutes'));
 app.use('/api/notes', require('./src/routes/noteRoutes'));
 app.use('/api/assignments', require('./src/routes/assignmentRoutes'));
 app.use('/api/resources', require('./src/routes/resourceRoutes'));

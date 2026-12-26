@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - CourseVault</title>
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="vendor/katex/katex.min.css">
+    <link rel="stylesheet" href="css/assistant.css">
+</head>
+
+<body class="assistant-page">
+    <!-- Navigation -->
+    <nav class="navbar" aria-label="Main"></nav>
+
+    <main class="assistant">
+        <aside class="chats" id="chats" aria-label="Your conversations">
+            <button type="button" class="btn btn-primary" id="new-chat">New chat</button>
+            <ul id="chat-list"></ul>
+        </aside>
+
+        <section class="chat" aria-label="Chat">
+            <button type="button" class="chats-toggle" id="chats-toggle" aria-expanded="false" aria-controls="chats">Your chats</button>
+
+            <div class="messages" id="messages" role="log" aria-live="off" tabindex="0">
+                <div class="welcome" id="welcome" hidden>
+                    <h2 id="welcome-title">What are you studying today?</h2>
+                    <p>Ask in Bangla or English. Answers use your courses, deadlines and materials, and show where each fact came from.</p>
+                    <div class="starters" id="starters">
+                        <button type="button" data-prompt="Look at my deadlines and exams and make me a realistic study plan for the next 7 days.">Plan my week</button>
+                        <button type="button" data-prompt="Quiz me with 5 questions from my study materials. Ask them one at a time and wait for my answer." data-focus="1">Quiz me</button>
+                        <button type="button" data-prompt="Summarize this material into the key points I must know for an exam." data-focus="1">Summarize my material</button>
+                        <button type="button" data-prompt="Explain this to me in simple Bangla, with an everyday example: " data-edit="1">Explain in simple Bangla</button>
+                    </div>
+                </div>
+
+                <div class="notice" id="notice" hidden>
+                    <h2>Before you start</h2>
+                    <p>To answer you, CourseVault sends your question, your course schedule and matching study material to an outside AI service. Your name, email and grades are not sent.</p>
+                    <p>The AI provider may keep this text, use it to improve its products, and have people review it. Don't type private information, and leave "Use my notes" off if your notes contain any.</p>
+                    <p>The assistant can be wrong. Check important facts against your course material.</p>
+                    <button type="button" class="btn btn-primary" id="accept-notice">I understand, start</button>
+                </div>
+
+                <p class="chat-status" id="chat-status">Loading...</p>
+            </div>
+
+            <form class="composer" id="composer" hidden>
+                <div class="composer-options">
+                    <label>Study from
+                        <select id="focus"><option value="">Everything</option></select>
+                    </label>
+                    <label class="switch"><input type="checkbox" id="use-notes"> Use my notes</label>
+                    <span id="remaining"></span>
+                </div>
+                <div class="composer-row">
+                    <label for="question" class="visually-hidden">Your question</label>
+                    <textarea id="question" rows="1" maxlength="4000" placeholder="Ask anything about your studies"></textarea>
+                    <button type="submit" class="btn btn-primary" id="send">Ask</button>
+                </div>
+            </form>
+            <p class="visually-hidden" id="announce" role="status"></p>
+        </section>
+    </main>
+
+    <script src="vendor/marked.js"></script>
+    <script src="vendor/purify.js"></script>
+    <script src="vendor/katex/katex.min.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/assistant.js"></script>
+</body>
+
+</html>

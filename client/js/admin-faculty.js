@@ -49,7 +49,7 @@ async function loadFacultyList() {
         if (!usersResponse.ok) throw new Error(usersData.message);
 
         // Filter faculty users
-        let facultyUsers = usersData.data.filter(u => u.role === 'faculty' || u.role === 'admin');
+        let facultyUsers = usersData.data.filter(u => u.role === 'faculty');
 
         // Get all faculty profiles
         const profilesResponse = await fetch(`${API_URL}/faculty?limit=1000`, {
@@ -61,7 +61,7 @@ async function loadFacultyList() {
 
         // Merge users with their profiles
         facultyList = facultyUsers.map(user => {
-            const profile = profiles.find(p => p.userId === user._id);
+            const profile = profiles.find(p => (p.userId?._id || p.userId) === user._id);
             return {
                 ...user,
                 profile: profile || null,
@@ -86,7 +86,7 @@ async function loadFacultyList() {
         
     } catch (error) {
         console.error('Error loading faculty:', error);
-        tbody.innerHTML = `<tr><td colspan="8" class="error-message">Error: ${error.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="error-message">Error: ${escapeHtml(error.message)}</td></tr>`;
     }
 }
 

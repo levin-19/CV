@@ -27,7 +27,10 @@ async function loadActivityLogs() {
         let url = `${API_URL}/admin/activity?page=${currentPage}&limit=${limit}`;
         if (roleFilter) url += `&role=${roleFilter}`;
         if (actionFilter) url += `&action=${actionFilter}`;
-        if (dateFilter) url += `&date=${dateFilter}`;
+        if (dateFilter) {
+            const day = new Date(`${dateFilter}T00:00`);
+            url += `&from=${day.toISOString()}&to=${new Date(day.getTime() + 864e5 - 1).toISOString()}`;
+        }
 
         const response = await fetch(url, {
             headers: {
@@ -38,8 +41,10 @@ async function loadActivityLogs() {
         const data = await response.json();
 
         if (data.success) {
-            activities = data.data;
-            totalPages = data.pagination?.totalPages || 1;
+            activities = data.data.map(log => ({
+                ...log, action: log.actionType, description: log.actionDescription, role: log.userRole, timestamp: log.createdAt
+            }));
+            totalPages = Math.max(1, data.pages);
             renderActivities(activities);
             updatePagination();
         } else {
@@ -54,21 +59,22 @@ async function loadActivityLogs() {
 // Load Activity Statistics
 async function loadActivityStats() {
     try {
-        const response = await fetch(`${API_URL}/admin/activity/stats`, {
-            headers: {
-                'Authorization': `Bearer ${getAuthToken()}`
-            }
-        });
+        const midnight = new Date();
+        midnight.setHours(0, 0, 0, 0);
+        const [all, today, actions] = await Promise.all([
+            apiCall(`${API_URL}/admin/activity/stats`),
+            apiCall(`${API_URL}/admin/activity/stats?from=${midnight.toISOString()}`),
+            apiCall(`${API_URL}/admin/activity/actions`)
+        ]);
+        document.getElementById('totalActivities').textContent = all.totalActivities;
+        document.getElementById('loginCount').textContent = today.logins.successful;
+        document.getElementById('failedCount').textContent = today.logins.failed;
 
-        const data = await response.json();
-
-        if (data.success) {
-            const stats = data.data;
-            document.getElementById('totalActivities').textContent = stats.total || 0;
-            document.getElementById('loginCount').textContent = stats.loginsToday || 0;
-            document.getElementById('uploadCount').textContent = stats.uploadsToday || 0;
-            document.getElementById('submissionCount').textContent = stats.submissionsToday || 0;
-        }
+        const filter = document.getElementById('actionFilter');
+        const chosen = filter.value;
+        filter.innerHTML = '<option value="">All actions</option>' + actions.map(action =>
+            `<option value="${escapeHtml(action)}">${escapeHtml(formatAction(action))}</option>`).join('');
+        filter.value = chosen;
     } catch (error) {
         console.error('Error loading stats:', error);
     }
@@ -100,7 +106,7 @@ function renderActivities(activitiesToRender) {
                 <td>
                     <div class="user-info">
                         <div class="user-avatar">${escapeHtml(activity.userId?.name?.charAt(0).toUpperCase() || '?')}</div>
-                        <span>${escapeHtml(activity.userId?.name || 'Unknown User')}</span>
+                        <span>${escapeHtml(activity.userId?.name || 'Not signed in')}</span>
                     </div>
                 </td>
                 <td><span class="badge badge-${activity.role || 'student'}">${escapeHtml(capitalize(activity.role || 'N/A'))}</span></td>
@@ -155,10 +161,7 @@ function getActionIcon(action) {
 // Format Action Name
 function formatAction(action) {
     if (!action) return 'N/A';
-    return action.replace(/_/g, ' ').toLowerCase()
-        .split(' ')
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ');
+    return capitalize(action.replace(/_/g, ' ').toLowerCase());
 }
 
 // Search Functionality

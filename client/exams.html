@@ -5,39 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Exams - CourseVault</title>
-    <link rel="stylesheet" href="css/student-dashboard.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
     <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-brand">
-            <h1>🎓 CourseVault</h1>
-        </div>
-        <ul class="nav-menu">
-            <li><a href="#" id="dashboardLink">Dashboard</a></li>
-            <li><a href="notes.html">Notes</a></li>
-            <li><a href="assignments.html">Assignments</a></li>
-            <li><a href="resources.html">Resources</a></li>
-            <li><a href="exams.html" class="active">Exams</a></li>
-            <!-- <li><a href="faculty.html">Faculty</a></li> -->
-        </ul>
-        <div class="nav-user">
-            <span id="user-name">Loading...</span>
-            <button id="logout-btn" class="btn btn-secondary">Logout</button>
-        </div>
-    </nav>
+    <nav class="navbar" aria-label="Main"></nav>
 
     <!-- Main Content -->
     <main class="main-content">
         <div class="container">
             <div class="page-header">
                 <div>
-                    <h2>📅 Exam Schedule</h2>
-                    <p class="subtitle">View and manage your exam timetable</p>
+                    <h2>Exams</h2>
+                    <p class="subtitle">Exams for your courses</p>
                 </div>
-                <button id="create-exam-btn" class="btn btn-primary">+ Add Exam</button>
+                <button id="create-exam-btn" class="btn btn-primary"><i class="fas fa-plus"></i> Add exam</button>
             </div>
 
             <!-- Alert -->
@@ -54,11 +37,11 @@
     <div id="exam-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 id="modal-title">Add Exam</h3>
-                <span class="close">&times;</span>
+                <h3 id="modal-title">Add exam</h3>
+                <button type="button" class="close" aria-label="Close">&times;</button>
             </div>
 
-            <form id="exam-form" style="padding: 48px;">
+            <form id="exam-form">
                 <input type="hidden" id="exam-id">
 
                 <div class="form-group">

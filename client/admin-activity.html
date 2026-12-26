@@ -4,37 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Activity Logs - Admin - CourseVault</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-brand">
-            <i class="fas fa-shield-alt"></i>
-            <span>CourseVault Admin</span>
-        </div>
-        <ul class="nav-links">
-            <li><a href="admin-dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
-            <li><a href="admin-users.html"><i class="fas fa-users"></i> User Management</a></li>
-            <li><a href="admin-faculty.html"><i class="fas fa-chalkboard-teacher"></i> Faculty Management</a></li>
-            <li><a href="admin-activity.html" class="active"><i class="fas fa-history"></i> Activity Logs</a></li>
-        </ul>
-        <div class="nav-actions">
-            <span class="user-name" id="userName">Admin</span>
-            <button class="btn btn-logout" onclick="logout()">
-                <i class="fas fa-sign-out-alt"></i> Logout
-            </button>
-        </div>
-    </nav>
+    <nav class="navbar" aria-label="Main"></nav>
 
     <!-- Main Content -->
     <main class="container">
         <!-- Page Header -->
         <div class="page-header">
             <div>
-                <h1><i class="fas fa-history"></i> Activity Logs</h1>
-                <p>Monitor user activities and system events</p>
+                <h1><i class="fas fa-history"></i> Activity</h1>
+                <p>Logins and password changes</p>
             </div>
             <button class="btn btn-secondary" onclick="refreshLogs()">
                 <i class="fas fa-sync-alt"></i> Refresh
@@ -44,41 +26,33 @@
         <!-- Activity Stats -->
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-icon" style="background: #dbeafe; color: #3b82f6;">
+                <div class="stat-icon">
                     <i class="fas fa-chart-line"></i>
                 </div>
                 <div class="stat-info">
                     <h3 id="totalActivities">0</h3>
-                    <p>Total Activities</p>
+                    <p>Events recorded</p>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon" style="background: #dcfce7; color: #16a34a;">
+                <div class="stat-icon">
                     <i class="fas fa-sign-in-alt"></i>
                 </div>
                 <div class="stat-info">
                     <h3 id="loginCount">0</h3>
-                    <p>Logins Today</p>
+                    <p>Logins today</p>
                 </div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon" style="background: #fef3c7; color: #d97706;">
-                    <i class="fas fa-file-upload"></i>
+                <div class="stat-icon">
+                    <i class="fas fa-triangle-exclamation"></i>
                 </div>
                 <div class="stat-info">
-                    <h3 id="uploadCount">0</h3>
-                    <p>Uploads Today</p>
+                    <h3 id="failedCount">0</h3>
+                    <p>Failed logins today</p>
                 </div>
             </div>
-            <div class="stat-card">
-                <div class="stat-icon" style="background: #fce7f3; color: #ec4899;">
-                    <i class="fas fa-tasks"></i>
-                </div>
-                <div class="stat-info">
-                    <h3 id="submissionCount">0</h3>
-                    <p>Submissions Today</p>
-                </div>
-            </div>
+            
         </div>
 
         <!-- Filter Bar -->
@@ -88,25 +62,17 @@
                 <input type="text" id="searchInput" placeholder="Search by user or action...">
             </div>
             <div class="filter-options">
-                <select id="roleFilter" onchange="loadActivityLogs()">
+                <select id="roleFilter" onchange="currentPage = 1; loadActivityLogs()">
                     <option value="">All Roles</option>
                     <option value="student">Student</option>
                     <option value="faculty">Faculty</option>
                     <option value="admin">Admin</option>
                 </select>
-                <select id="actionFilter" onchange="loadActivityLogs()">
+                <select id="actionFilter" onchange="currentPage = 1; loadActivityLogs()">
                     <option value="">All Actions</option>
-                    <option value="LOGIN_SUCCESS">Login</option>
-                    <option value="LOGOUT">Logout</option>
-                    <option value="NOTE_CREATED">Note Created</option>
-                    <option value="ASSIGNMENT_CREATED">Assignment Created</option>
-                    <option value="ASSIGNMENT_SUBMITTED">Assignment Submitted</option>
-                    <option value="RESOURCE_UPLOADED">Resource Uploaded</option>
-                    <option value="USER_CREATED">User Created</option>
-                    <option value="USER_UPDATED">User Updated</option>
-                    <option value="PASSWORD_RESET">Password Reset</option>
+                    
                 </select>
-                <input type="date" id="dateFilter" onchange="loadActivityLogs()" placeholder="Filter by date">
+                <input type="date" id="dateFilter" onchange="currentPage = 1; loadActivityLogs()" placeholder="Filter by date">
             </div>
         </div>
 

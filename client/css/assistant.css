@@ -1,0 +1,77 @@
+/* AI Assistant page. Colours come from app.css. */
+.assistant-page { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+main.assistant { background: var(--page); }
+main.assistant { flex: 1; min-height: 0; display: grid; grid-template-columns: 14rem minmax(0, 1fr); }
+
+.chats { background: var(--page); border-right: 1px solid var(--rule); padding: 1rem; overflow-y: auto; }
+.chats .btn { width: 100%; justify-content: center; }
+.chats ul { list-style: none; margin-top: 1rem; }
+.chats li { display: flex; align-items: center; border-radius: var(--radius); }
+.chats li:hover, .chats li.current { background: var(--desk); }
+.chats li button { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 0.6rem; }
+.chats .open-chat { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
+.chats .current .open-chat { font-weight: 600; }
+.chats .delete-chat { color: var(--ink-soft); font-size: 1.1rem; line-height: 1; }
+.chats .delete-chat:hover { color: var(--bad); }
+.chats-toggle { display: none; }
+
+.chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.messages { flex: 1; min-height: 0; overflow-y: auto; padding: 1.5rem; outline-offset: -3px; }
+.messages > * { max-width: 46rem; margin-left: auto; margin-right: auto; }
+.chat-status { color: var(--ink-soft); }
+
+.welcome { padding-top: 8vh; }
+.welcome h2, .notice h2 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+.welcome p { color: var(--ink-soft); line-height: 1.6; max-width: 34rem; }
+.starters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.starters button { background: var(--page); border: 1px solid var(--field); border-radius: var(--radius); color: var(--ink); cursor: pointer; font: inherit; font-size: 0.95rem; padding: 0.6rem 1.1rem; }
+.starters button:hover { background: var(--pen-wash); border-color: var(--pen); }
+.notice { background: var(--page); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1.75rem; margin-top: 4vh; }
+.notice p { line-height: 1.65; margin-bottom: 0.9rem; }
+
+.message { margin-bottom: 1.5rem; line-height: 1.7; overflow-wrap: anywhere; }
+.message.user { width: fit-content; max-width: min(46rem, 85%); margin-right: max(0px, calc((100% - 46rem) / 2)); background: var(--pen-wash); border-radius: 1rem 1rem 0.25rem 1rem; padding: 0.7rem 1rem; white-space: pre-wrap; }
+.message.assistant > .body > * + * { margin-top: 0.85rem; }
+.message h1, .message h2, .message h3, .message h4 { font-size: 1.1rem; margin-top: 1.4rem; }
+.message ul, .message ol { padding-left: 1.5rem; }
+.message li + li { margin-top: 0.3rem; }
+.message pre { background: var(--ink); color: #e6f4f9; border-radius: var(--radius); padding: 1rem; overflow-x: auto; line-height: 1.5; }
+.message code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+.message :not(pre) > code { background: var(--pen-wash); border-radius: 4px; padding: 0.1em 0.35em; }
+.message .table-wrap { overflow-x: auto; }
+.message table { border-collapse: collapse; font-size: 0.95rem; }
+.message th, .message td { border: 1px solid var(--rule); padding: 0.45rem 0.7rem; text-align: left; vertical-align: top; }
+.message th { background: var(--desk); }
+.message blockquote { border-left: 3px solid var(--margin); padding-left: 1rem; color: var(--ink-soft); }
+.message .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+.cite { display: inline-block; background: var(--pen-wash); color: var(--pen-dark); border-radius: 4px; font-size: 0.75rem; font-weight: 700; line-height: 1.35; padding: 0 0.35em; margin: 0 1px; text-decoration: none; vertical-align: 0.15em; }
+.cite:hover { background: var(--pen-dark); color: #fff; }
+.sources { margin-top: 1rem; font-size: 0.88rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+.sources a { color: var(--pen); }
+.thinking { color: var(--ink-soft); }
+.message-error { background: var(--bad-wash); border: 1px solid transparent; color: var(--bad); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.message-error button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; font-weight: 700; text-decoration: underline; margin-left: 0.5rem; }
+
+.composer { background: var(--page); border-top: 1px solid var(--rule); padding: 0.85rem 1.5rem 1.1rem; }
+.composer > * { max-width: 46rem; margin: 0 auto; }
+.composer-options { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.25rem; font-size: 0.88rem; margin-bottom: 0.6rem; color: var(--ink-soft); }
+.composer-options select { font-size: inherit !important; max-width: 15rem !important; min-height: 2.1rem !important; padding-block: 0.1rem !important; }
+.switch { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+#remaining { margin-left: auto; }
+.composer-row { display: flex; gap: 0.6rem; align-items: flex-end; }
+.composer textarea { flex: 1; min-width: 0; resize: none; max-height: 12rem; font: inherit; line-height: 1.5; padding: 0.65rem 0.9rem; border: 1px solid var(--field); border-radius: var(--radius); color: var(--ink); }
+.composer textarea:focus { outline: 2px solid var(--pen); outline-offset: 0; border-color: transparent; }
+
+
+@media (max-width: 960px) {
+    main.assistant { grid-template-columns: minmax(0, 1fr); position: relative; }
+    .chats { display: none; position: absolute; inset: 2.6rem 0 0; z-index: 5; border-right: 0; }
+    .chats.open { display: block; }
+    .chats-toggle { display: block; background: var(--page); border: 0; border-bottom: 1px solid var(--rule); color: var(--pen); cursor: pointer; font: inherit; font-weight: 600; height: 2.6rem; padding: 0 1rem; text-align: left; }
+    .messages { padding: 1rem; }
+    .welcome { padding-top: 1rem; }
+    .notice { margin-top: 0; padding: 1.25rem; }
+    .composer { padding: 0.6rem 1rem 0.8rem; }
+    .composer-options select { max-width: 10rem; }
+    .composer textarea { font-size: 16px; } /* stops iPhones zooming in */
+}

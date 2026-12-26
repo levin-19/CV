@@ -54,7 +54,7 @@ let allNotes = [];
 // Open modal for creating note
 createNoteBtn.addEventListener('click', () => {
     currentNoteId = null;
-    document.getElementById('modal-title').textContent = 'Create Note';
+    document.getElementById('modal-title').textContent = 'New note';
     noteForm.reset();
     noteModal.classList.remove('hidden');
 });
@@ -132,25 +132,22 @@ function displayNotes(notes) {
     
     notesList.innerHTML = notes.map(note => {
         // Build attachments HTML if any exist
-        const attachmentsHtml = note.attachments && note.attachments.length > 0 
-            ? `<div class="note-attachments">
-                <strong>📎 Attachments:</strong>
-                ${attachmentLinks(note.attachments)}
-            </div>`
+        const attachmentsHtml = note.attachments?.length
+            ? `<p><strong>Files:</strong> ${attachmentLinks(note.attachments)}</p>`
             : '';
         
         return `
             <div class="note-card">
                 <div class="note-header">
                     <h3>${escapeHtml(note.title)}</h3>
-                    <button class="note-favorite" onclick="toggleFavorite('${note._id}', ${!note.isFavorite})">
-                        ${note.isFavorite ? '⭐' : '☆'}
+                    <button class="note-favorite ${note.isFavorite ? 'on' : ''}" onclick="toggleFavorite('${note._id}', ${!note.isFavorite})" aria-label="${note.isFavorite ? 'Remove from' : 'Add to'} favorites">
+                        <i class="fas fa-star" aria-hidden="true"></i>
                     </button>
                 </div>
                 <p class="note-content">${escapeHtml(note.content)}</p>
                 <div class="note-meta">
-                    <span class="note-category">${escapeHtml(note.category)}</span>
-                    <span>${new Date(note.createdAt).toLocaleDateString()}</span>
+                    <span>${escapeHtml(capitalize(note.category.replace('-', ' ')))}</span>
+                    <span>${formatDate(note.createdAt)}</span>
                 </div>
                 ${note.tags && note.tags.length > 0 ? `
                     <div class="note-tags">
@@ -159,8 +156,9 @@ function displayNotes(notes) {
                 ` : ''}
                 ${attachmentsHtml}
                 <div class="note-actions">
-                    <button class="btn btn-primary" onclick="editNote('${note._id}')">Edit</button>
-                    <button class="btn btn-secondary" onclick="openUploadModal('${note._id}')">Upload File</button>
+                    ${userRole === 'student' ? `<a class="btn btn-success" href="assistant.html?focus=note:${note._id}">Ask AI</a>` : ''}
+                    <button class="btn btn-secondary" onclick="editNote('${note._id}')">Edit</button>
+                    <button class="btn btn-secondary" onclick="openUploadModal('${note._id}')">Upload file</button>
                     <button class="btn btn-danger" onclick="deleteNote('${note._id}')">Delete</button>
                 </div>
             </div>
@@ -224,7 +222,7 @@ window.editNote = async (noteId) => {
             const note = data.data;
             currentNoteId = noteId;
             
-            document.getElementById('modal-title').textContent = 'Edit Note';
+            document.getElementById('modal-title').textContent = 'Edit note';
             document.getElementById('note-title').value = note.title;
             document.getElementById('note-content').value = note.content;
             document.getElementById('note-category').value = note.category;

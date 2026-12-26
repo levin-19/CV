@@ -5,39 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Notes - CourseVault</title>
-    <link rel="stylesheet" href="css/student-dashboard.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
     <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-brand">
-            <h1>🎓 CourseVault</h1>
-        </div>
-        <ul class="nav-menu">
-            <li><a href="#" id="dashboardLink">Dashboard</a></li>
-            <li><a href="notes.html" class="active">Notes</a></li>
-            <li><a href="assignments.html">Assignments</a></li>
-            <li><a href="resources.html">Resources</a></li>
-            <li><a href="exams.html">Exams</a></li>
-            <!-- <li><a href="faculty.html">Faculty</a></li> -->
-        </ul>
-        <div class="nav-user">
-            <span id="user-name">Loading...</span>
-            <button id="logout-btn" class="btn btn-secondary">Logout</button>
-        </div>
-    </nav>
+    <nav class="navbar" aria-label="Main"></nav>
 
     <!-- Main Content -->
     <main class="main-content">
         <div class="container">
             <div class="page-header">
                 <div>
-                    <h2>📝 My Notes</h2>
-                    <p class="subtitle">Organize and manage your study notes</p>
+                    <h2>Notes</h2>
+                    <p class="subtitle">Only you can see these</p>
                 </div>
-                <button id="create-note-btn" class="btn btn-primary">+ Create Note</button>
+                <button id="create-note-btn" class="btn btn-primary"><i class="fas fa-plus"></i> New note</button>
             </div>
 
             <!-- Search and Filter -->
@@ -56,7 +39,7 @@
                         <option value="other">Other</option>
                     </select>
 
-                    <button id="favorites-btn" class="btn">⭐ Favorites</button>
+                    <button id="favorites-btn" class="btn">Favorites</button>
                     <button id="clear-filters-btn" class="btn btn-secondary">Clear</button>
                 </div>
             </div>
@@ -75,11 +58,11 @@
     <div id="note-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 id="modal-title">Create Note</h3>
-                <span class="close">&times;</span>
+                <h3 id="modal-title">New note</h3>
+                <button type="button" class="close" aria-label="Close">&times;</button>
             </div>
 
-            <form id="note-form" style="padding: 48px;">
+            <form id="note-form">
                 <input type="hidden" id="note-id">
 
                 <div class="form-group">
@@ -116,7 +99,7 @@
 
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" id="cancel-btn">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Note</button>
+                    <button type="submit" class="btn btn-primary">Save note</button>
                 </div>
             </form>
         </div>
@@ -127,7 +110,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Upload File</h3>
-                <span class="close" id="upload-close">&times;</span>
+                <button type="button" class="close" id="upload-close" aria-label="Close">&times;</button>
             </div>
 
             <form id="upload-form">

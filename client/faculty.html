@@ -5,37 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Faculty - CourseVault</title>
-    <link rel="stylesheet" href="css/faculty-dashboard.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
     <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-brand">
-            <h1>🎓 CourseVault</h1>
-        </div>
-        <ul class="nav-menu">
-            <li><a href="#" id="dashboardLink">Dashboard</a></li>
-            <li><a href="notes.html">Notes</a></li>
-            <li><a href="assignments.html">Assignments</a></li>
-            <li><a href="resources.html">Resources</a></li>
-            <li><a href="exams.html">Exams</a></li>
-            <li><a href="faculty.html" class="active">Faculty</a></li>
-        </ul>
-        <div class="nav-user">
-            <span id="user-name">Loading...</span>
-            <button id="logout-btn" class="btn btn-secondary">Logout</button>
-        </div>
-    </nav>
+    <nav class="navbar" aria-label="Main"></nav>
 
     <!-- Main Content -->
     <main class="main-content">
         <div class="container">
             <!-- Page Header -->
-            <div class="page-header">
-                <h2>👩‍🏫 Faculty Directory</h2>
-                <p class="subtitle">Browse university faculty members and instructors</p>
+            <div class="page-header"><div>
+                <h2>Faculty</h2>
+                <p class="subtitle">Contact details and office hours</p></div>
             </div>
 
             <!-- Search and Filter Bar -->
@@ -70,7 +53,7 @@
 
             <!-- Admin Actions (Hidden for students) -->
             <div id="admin-actions" class="admin-actions hidden">
-                <button id="add-faculty-btn" class="btn btn-success">+ Add New Faculty</button>
+                <button id="add-faculty-btn" class="btn btn-success"><i class="fas fa-plus"></i> Add New Faculty</button>
             </div>
 
             <!-- Faculty Grid -->
@@ -80,9 +63,9 @@
 
             <!-- Pagination -->
             <div id="pagination" class="pagination hidden">
-                <button id="prev-page" class="btn btn-secondary">← Previous</button>
+                <button id="prev-page" class="btn btn-secondary">Previous</button>
                 <span id="page-info">Page 1 of 1</span>
-                <button id="next-page" class="btn btn-secondary">Next →</button>
+                <button id="next-page" class="btn btn-secondary">Next</button>
             </div>
         </div>
     </main>
